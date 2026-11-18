@@ -26,6 +26,7 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 - Tailwind CSS v4（通过 `@tailwindcss/vite` 插件接入，入口在 `src/index.css`）
 - Lint 使用 oxlint（`npm run lint`）
 - 首页为游戏大厅占位页
+- 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
 
 ## 职责边界
 
