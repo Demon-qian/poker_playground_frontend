@@ -12,8 +12,11 @@
 ## 技术要点
 
 - Vite + React 19 + TypeScript + Tailwind CSS v4（通过 `@tailwindcss/vite` 插件接入，样式入口 `src/index.css`）。
-- Lint 使用 oxlint（`npm run lint`），构建为 `tsc -b && vite build`。
+- Lint 使用 oxlint（`npm run lint`），构建为 `tsc -b && vite build`，测试 Vitest（`vi.fn()` 而非 `jest.fn()`，只测 hooks 与工具函数）。
 - 环境变量必须以 `VITE_` 前缀声明才会暴露给客户端代码。
+- 路由用 react-router v7 **library 模式**（`BrowserRouter` + 集中路由表），不用 loader/framework 概念。
+- 牌面组件统一走 `src/components/cards/` 薄封装（内部 deck-suit），其他代码不得直接 import 牌面库；后端契约类型不得泄漏到 UI。
+- 状态管理不引入状态库：`useState`/`useReducer` + Context；登录态方案见 `docs/architecture.md` 技术选型决策（游客自动注册，localStorage 凭据）。
 
 ## 验收要求
 

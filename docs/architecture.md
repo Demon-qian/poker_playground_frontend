@@ -16,15 +16,32 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 
 | 目录 | 职责 | 状态 |
 |---|---|---|
-| `src/components/cards/` | 扑克牌公共组件 | 待建 |
-| `src/games/blackjack/` | 21 点界面 | 待建 |
+| `src/api/` | 数据层：统一请求封装（`http.ts`）+ 各游戏类型化 API；**唯一允许发网络请求的地方** | 已建（http + blackjack；auth 待建） |
+| `src/games/blackjack/` | 21 点：`hooks/` 游戏状态机（调用 api、管理回合状态）+ `components/` 界面 | hooks 已建，界面待建 |
 | `src/games/running-fast/` | 跑得快界面 | 待建 |
+| `src/components/cards/` | 扑克牌公共组件：自有 `PlayingCard`（props: `rank`/`suit`）薄封装，内部转调 deck-suit | 待建（第三阶段） |
+
+**分层依赖方向**：`components → games/*/hooks → api/`，组件不直接发请求，hooks 不写规则判定逻辑。
+
+## 技术选型决策（2026-11-25 定稿）
+
+1. **路由：react-router v7（library 模式）**。只用 `BrowserRouter` + 路由表（集中定义），不引入 loader/framework 概念；页面为大厅 / 两游戏 / 历史与统计 / 登录注册。静态托管如无 rewrites 兜底可改 `HashRouter`（路由表不变）
+2. **登录态：游客自动注册（前端单边实现，零后端改动）**
+   - 首次访问：前端生成 `guest_<uuid>` 用户名 + 随机密码 → 调既有 `/api/auth/register` → 自动登录
+   - **凭据（不只是 token）持久化到 localStorage**：JWT 7 天过期后用存下的凭据静默重登，保证账号与统计数据连续
+   - 启动流程：有凭据 → 静默登录 → 401（账号异常）才重新注册新游客
+   - 保留手动注册/登录入口（绑定正式账号）；切换正式账号后游客战绩不合并（不同 player_id），首期接受
+   - 已知代价：localStorage 被清 → 游客账号永久丢失（战绩成孤儿数据），首期可接受
+3. **牌面渲染：deck-suit 试用 + 薄封装**。`src/components/cards/` 内自有 `PlayingCard` 接收 `rank`/`suit`，内部转调库组件；后端契约类型不泄漏到 UI，样式全站一处调整，将来换库（或回退纯 CSS ♠♥♦♣ 方案）只改封装层
+4. **测试：Vitest 只测 hooks 与工具函数**（与后端测试栈一致，mock `src/api/`），组件交互靠狗粮；`vi.fn()` 而非 `jest.fn()`
+5. **状态管理：不引入状态库**。会话式游戏 + 登录态用 `useState/useReducer` + Context 足够，遵循项目最小可玩原则
 
 ## 基础设施现状
 
 - Vite + React 19 + TypeScript
 - Tailwind CSS v4（通过 `@tailwindcss/vite` 插件接入，入口在 `src/index.css`）
-- Lint 使用 oxlint（`npm run lint`）
+- 路由 react-router v7（library 模式，见技术选型决策）；牌面 deck-suit（第三阶段接入）
+- Lint 使用 oxlint（`npm run lint`）；测试 Vitest（`npm run test`，只测 hooks/工具）
 - 首页为游戏大厅占位页
 - 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
 

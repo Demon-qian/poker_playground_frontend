@@ -2,6 +2,11 @@
 
 基于 Vite + React 19 + Tailwind CSS v4 的扑克游戏集合前端。首期实现 21 点和跑得快的游戏界面。
 
+- 路由：react-router v7（library 模式）
+- 牌面：deck-suit（经 `src/components/cards/` 薄封装使用）
+- 登录态：游客自动注册（前端单边实现，详见 `docs/architecture.md` 技术选型决策）
+- 测试：Vitest（只测 hooks 与工具函数）
+
 ## 文档索引
 
 | 文档 | 内容 |
@@ -25,6 +30,7 @@ npm run dev   # http://localhost:5173
 ```bash
 npm run build     # 类型检查 + 构建
 npm run lint      # oxlint 静态检查
+npm run test      # Vitest（只测 hooks 与工具函数）
 npm run preview   # 预览构建产物
 ```
 
