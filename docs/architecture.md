@@ -17,7 +17,7 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 | 目录 | 职责 | 状态 |
 |---|---|---|
 | `src/api/` | 数据层：统一请求封装（`http.ts`）+ 各游戏类型化 API；**唯一允许发网络请求的地方** | 已建（http + blackjack；auth 待建） |
-| `src/games/blackjack/` | 21 点：`hooks/` 游戏状态机（调用 api、管理回合状态）+ `components/` 界面 | hooks 已建，界面待建 |
+| `src/games/blackjack/` | 21 点：`hooks/` 游戏状态机（调用 api、管理回合状态）+ `components/` 界面 | hooks 已建（含单测），界面待建 |
 | `src/games/running-fast/` | 跑得快界面 | 待建 |
 | `src/components/cards/` | 扑克牌公共组件：自有 `PlayingCard`（props: `rank`/`suit`）薄封装，内部转调 deck-suit | 待建（第三阶段） |
 
@@ -36,13 +36,12 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 4. **测试：Vitest 只测 hooks 与工具函数**（与后端测试栈一致，mock `src/api/`），组件交互靠狗粮；`vi.fn()` 而非 `jest.fn()`
 5. **状态管理：不引入状态库**。会话式游戏 + 登录态用 `useState/useReducer` + Context 足够，遵循项目最小可玩原则
 
-## 基础设施现状
+## 基础设施现状（已装 / 待装）
 
-- Vite + React 19 + TypeScript
-- Tailwind CSS v4（通过 `@tailwindcss/vite` 插件接入，入口在 `src/index.css`）
-- 路由 react-router v7（library 模式，见技术选型决策）；牌面 deck-suit（第三阶段接入）
-- Lint 使用 oxlint（`npm run lint`）；测试 Vitest（`npm run test`，只测 hooks/工具）
-- 首页为游戏大厅占位页
+- **已装**：Vite + React 19 + TypeScript；Tailwind CSS v4（`@tailwindcss/vite` 插件，入口 `src/index.css`）；oxlint（`npm run lint`）；Vitest + jsdom + @testing-library/react（`npm run test`，只测 hooks/工具，mock `src/api/`）
+- **待装**：react-router v7（选型已定稿，接入在第二阶段）；deck-suit 牌面封装（第三阶段）
+- `useBlackjackGame` 已有单测覆盖：开局成功/失败、操作成功/失败、终局 settled 派生、busy 重入保护
+- 首页为游戏大厅占位页；`useBlackjackGame` 尚未接入页面（骨架阶段，页面接入为下一提交）
 - 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
 
 ## 职责边界

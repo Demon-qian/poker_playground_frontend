@@ -1,12 +1,18 @@
 /**
  * 数据层：21 点 API（类型与后端 docs/api.md 契约对齐）。
- * 组件不直接调用这些函数，一律通过 features/blackjack/hooks/ 使用。
+ * 组件不直接调用这些函数，一律通过 src/games/blackjack/hooks/ 使用。
  */
 import { apiFetch } from './http';
 
+/** 牌面契约字面量（与后端 common/cards 的 Rank/Suit 对齐），未知点数/花色由后端拒绝 */
+export type BlackjackRank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
+
+/** 花色：S 黑桃 / H 红桃 / D 方块 / C 梅花；UI 展示映射放在组件层，不在此处理 */
+export type BlackjackSuit = 'S' | 'H' | 'D' | 'C';
+
 export interface BlackjackCard {
-  rank: string;
-  suit: string;
+  rank: BlackjackRank;
+  suit: BlackjackSuit;
 }
 
 export interface BlackjackStateView {
