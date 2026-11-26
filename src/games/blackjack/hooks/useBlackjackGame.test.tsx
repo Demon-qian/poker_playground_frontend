@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../../api/http';
-import { playBlackjackAction, startBlackjackSession } from '../../../api/blackjack';
-import type { BlackjackStateView } from '../../../api/blackjack';
+import { ApiError } from '@/api/http';
+import { playBlackjackAction, startBlackjackSession } from '@/api/blackjack';
+import type { BlackjackStateView } from '@/api/blackjack';
 import { useBlackjackGame } from './useBlackjackGame';
 
 vi.mock('../../../api/blackjack', () => ({

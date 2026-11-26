@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { playBlackjackAction, startBlackjackSession } from '../../../api/blackjack';
-import { ApiError } from '../../../api/http';
-import type { BlackjackAction, BlackjackStateView } from '../../../api/blackjack';
+import { playBlackjackAction, startBlackjackSession } from '@/api/blackjack';
+import { ApiError } from '@/api/http';
+import type { BlackjackAction, BlackjackStateView } from '@/api/blackjack';
 
 type BlackjackPhase = 'idle' | 'playing' | 'settled';
 

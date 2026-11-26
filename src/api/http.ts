@@ -1,7 +1,7 @@
 /**
  * 数据层：统一请求封装（餐厅里“专门跟后端说话”的部门）。
  * 约定：所有网络请求只允许从 src/api/ 发出，组件与 hooks 不直接 fetch；
- * 登录态落地后，token 注入与 401 静默重登重试统一收口在本层，禁止散落到游戏 hook。
+ * token 注入与 401 处理统一收口在本层，禁止散落到游戏 hook。
  */
 import { API_BASE_URL } from './config';
 
@@ -23,6 +23,31 @@ export class ApiError extends Error {
   }
 }
 
+/** 401 恢复协议：由 auth 模块注册实现（http 不反向依赖 auth，避免循环导入）。
+ *  phase 1 = 静默重登；phase 2 = 重新注册新游客；返回 true 表示已拿到新 token 可重试 */
+export type AuthRecoveryHandler = (phase: 1 | 2) => Promise<boolean>;
+
+let recoveryHandler: AuthRecoveryHandler | null = null;
+
+export function setAuthRecoveryHandler(handler: AuthRecoveryHandler | null): void {
+  recoveryHandler = handler;
+}
+
+/** auth:expired 事件：401 链路耗尽后通知 AuthContext 引导登录，hook 不直接处理 401 */
+type AuthExpiredListener = () => void;
+const authExpiredListeners = new Set<AuthExpiredListener>();
+
+export function onAuthExpired(listener: AuthExpiredListener): () => void {
+  authExpiredListeners.add(listener);
+  return () => {
+    authExpiredListeners.delete(listener);
+  };
+}
+
+export function emitAuthExpired(): void {
+  for (const listener of authExpiredListeners) listener();
+}
+
 /** 对接 /api 前缀的路径拼接：两侧斜杠 trim，避免 path 以 / 开头丢掉 /api 前缀或产生 // */
 function joinUrl(base: string, path: string): string {
   return `${base}/${path.replace(/^\/+|\/+$/g, '')}`;
@@ -42,21 +67,64 @@ function toMessage(data: unknown, fallback: string): string {
   return fallback;
 }
 
-/** 统一请求：拼接 baseURL、注入 Bearer token、错误统一抛 ApiError（携带 statusCode） */
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  if (init.body !== undefined) {
+/** 并发 401 single-flight：同一恢复阶段共享同一个 Promise，不并发重登/重注册 */
+let inFlightRecovery: Promise<boolean> | null = null;
+
+function recoverAuth(phase: 1 | 2): Promise<boolean> {
+  if (inFlightRecovery) return inFlightRecovery;
+  if (!recoveryHandler) return Promise.resolve(false);
+  inFlightRecovery = recoveryHandler(phase).finally(() => {
+    inFlightRecovery = null;
+  });
+  return inFlightRecovery;
+}
+
+/** 发送请求：每次（含重试）重建 headers，Authorization 取当前最新 token */
+async function send(path: string, snapshot: RequestInit): Promise<Response> {
+  const headers = new Headers(snapshot.headers);
+  if (snapshot.body !== undefined) {
     headers.set('Content-Type', 'application/json');
   }
   if (accessToken) {
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
+  return fetch(joinUrl(API_BASE_URL, path), { ...snapshot, headers });
+}
+
+/** 统一请求：拼接 baseURL、注入 Bearer token、错误统一抛 ApiError（携带 statusCode）。
+ *  401 链路（仅业务接口参与，计数 = 原请求 + 最多 2 次重试）：
+ *  捕获 401 → 静默重登 → 重试 → 仍 401 → 重注册新游客 → 重试 → 再失败 emit auth:expired */
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit & { skipAuthRetry?: boolean } = {},
+): Promise<T> {
+  const { skipAuthRetry, ...rest } = init;
+  // 快照：重试时复用（headers 每次重建，body 为字符串可安全复用），重试责任不交给调用方
+  const snapshot: RequestInit = { ...rest };
+
   let response: Response;
   try {
-    response = await fetch(joinUrl(API_BASE_URL, path), { ...init, headers });
+    response = await send(path, snapshot);
   } catch {
     throw new ApiError('网络异常，请检查后端服务是否可用', 0);
   }
+
+  if (response.status === 401 && !skipAuthRetry) {
+    for (const phase of [1, 2] as const) {
+      const recovered = await recoverAuth(phase);
+      if (!recovered) break;
+      try {
+        response = await send(path, snapshot);
+      } catch {
+        throw new ApiError('网络异常，请检查后端服务是否可用', 0);
+      }
+      if (response.status !== 401) break;
+    }
+    if (response.status === 401) {
+      emitAuthExpired();
+    }
+  }
+
   const data = (await response.json().catch(() => null)) as unknown;
   if (!response.ok) {
     throw new ApiError(toMessage(data, `请求失败（${response.status}）`), response.status);
