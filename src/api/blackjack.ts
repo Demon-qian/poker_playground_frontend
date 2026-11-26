@@ -30,18 +30,23 @@ export interface BlackjackStateView {
 
 export type BlackjackAction = 'hit' | 'stand';
 
-/** 开局 */
-export function startBlackjackSession(): Promise<BlackjackStateView> {
-  return apiFetch<BlackjackStateView>('/blackjack/sessions', { method: 'POST' });
+/** 开局（signal 用于 hook 卸载时中止请求） */
+export function startBlackjackSession(opts: { signal?: AbortSignal } = {}): Promise<BlackjackStateView> {
+  return apiFetch<BlackjackStateView>('/blackjack/sessions', {
+    method: 'POST',
+    signal: opts.signal,
+  });
 }
 
 /** 提交操作（hit / stand），终局响应含 result 与双方最终牌面 */
 export function playBlackjackAction(
   sessionId: string,
   action: BlackjackAction,
+  opts: { signal?: AbortSignal } = {},
 ): Promise<BlackjackStateView> {
   return apiFetch<BlackjackStateView>(`/blackjack/sessions/${sessionId}/actions`, {
     method: 'POST',
     body: JSON.stringify({ action }),
+    signal: opts.signal,
   });
 }

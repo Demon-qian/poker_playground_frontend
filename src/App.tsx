@@ -1,8 +1,6 @@
-import { useState } from 'react'
+import { API_BASE_URL } from './api/config';
 
 function App() {
-  const [apiBase] = useState(() => import.meta.env.VITE_API_BASE_URL ?? '')
-
   return (
     <div className="min-h-svh bg-emerald-950 text-emerald-50 flex flex-col items-center justify-center gap-6">
       <h1 className="text-4xl font-bold tracking-tight">Poker Playground</h1>
@@ -17,9 +15,9 @@ function App() {
           <div className="text-sm text-emerald-400">计划中</div>
         </div>
       </div>
-      <p className="text-xs text-emerald-600">API: {apiBase || '未配置'}</p>
+      <p className="text-xs text-emerald-600">API: {API_BASE_URL}</p>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

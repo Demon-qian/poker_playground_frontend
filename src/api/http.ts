@@ -1,13 +1,11 @@
 /**
  * 数据层：统一请求封装（餐厅里“专门跟后端说话”的部门）。
- * 约定：所有网络请求只允许从 src/api/ 发出，组件与 hooks 不直接 fetch。
+ * 约定：所有网络请求只允许从 src/api/ 发出，组件与 hooks 不直接 fetch；
+ * 登录态落地后，token 注入与 401 静默重登重试统一收口在本层，禁止散落到游戏 hook。
  */
+import { API_BASE_URL } from './config';
 
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'
-).replace(/\/+$/, '');
-
-/** 访问令牌存内存，由登录流程调用 setAccessToken 注入 */
+/** 访问令牌存内存，由登录流程调用 setAccessToken 注入；AuthContext 落地前即为联调注入点 */
 let accessToken: string | null = null;
 
 export function setAccessToken(token: string | null): void {
@@ -55,13 +53,17 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
   let response: Response;
   try {
-    response = await fetch(joinUrl(BASE_URL, path), { ...init, headers });
+    response = await fetch(joinUrl(API_BASE_URL, path), { ...init, headers });
   } catch {
     throw new ApiError('网络异常，请检查后端服务是否可用', 0);
   }
   const data = (await response.json().catch(() => null)) as unknown;
   if (!response.ok) {
     throw new ApiError(toMessage(data, `请求失败（${response.status}）`), response.status);
+  }
+  // 最小形状校验：后端契约均为 JSON 对象，非 JSON（含 204 空体）不应被当合法状态传给 UI
+  if (data === null || typeof data !== 'object') {
+    throw new ApiError('响应格式异常（非 JSON 对象）', response.status);
   }
   return data as T;
 }

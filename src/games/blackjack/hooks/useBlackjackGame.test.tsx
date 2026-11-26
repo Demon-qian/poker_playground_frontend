@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../../api/http';
 import { playBlackjackAction, startBlackjackSession } from '../../../api/blackjack';
 import type { BlackjackStateView } from '../../../api/blackjack';
 import { useBlackjackGame } from './useBlackjackGame';
@@ -38,7 +39,7 @@ const finishedState = (sessionId: string): BlackjackStateView => ({
   result: 'win',
 });
 
-/** 手动控制 resolve/reject 的延迟 promise，用于模拟请求进行中 */
+/** 手动控制 resolve 的延迟 promise，用于模拟请求进行中 */
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((res) => {
@@ -57,6 +58,7 @@ describe('useBlackjackGame', () => {
     const { result } = renderHook(() => useBlackjackGame());
     expect(result.current.phase).toBe('idle');
     expect(result.current.state).toBeNull();
+    expect(result.current.error).toBeNull();
     expect(result.current.busy).toBe(false);
     expect(startBlackjackSession).not.toHaveBeenCalled();
   });
@@ -73,16 +75,72 @@ describe('useBlackjackGame', () => {
     expect(result.current.busy).toBe(false);
   });
 
-  it('start 失败：写入 error，不产生 state', async () => {
-    vi.mocked(startBlackjackSession).mockRejectedValue(new Error('网络异常'));
+  it('start 失败：写入结构化错误（保留 status），不产生 state', async () => {
+    vi.mocked(startBlackjackSession).mockRejectedValue(new ApiError('未登录', 401));
     const { result } = renderHook(() => useBlackjackGame());
     await act(async () => {
       await result.current.start();
     });
     expect(result.current.phase).toBe('idle');
     expect(result.current.state).toBeNull();
-    expect(result.current.error).toBe('网络异常');
+    expect(result.current.error).toEqual({ message: '未登录', status: 401 });
     expect(result.current.busy).toBe(false);
+  });
+
+  it('对局中（playing）重复 start 被忽略：不重开、旧 session 不悬空', async () => {
+    vi.mocked(startBlackjackSession).mockResolvedValue(playingState('s-1'));
+    const { result } = renderHook(() => useBlackjackGame());
+    await act(async () => {
+      await result.current.start();
+    });
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(startBlackjackSession).toHaveBeenCalledTimes(1);
+    expect(result.current.state?.sessionId).toBe('s-1');
+    expect(result.current.phase).toBe('playing');
+  });
+
+  it('终局后 start 也被忽略，重开必须先 reset', async () => {
+    vi.mocked(startBlackjackSession).mockResolvedValue(playingState('s-1'));
+    const { result } = renderHook(() => useBlackjackGame());
+    await act(async () => {
+      await result.current.start();
+    });
+    vi.mocked(playBlackjackAction).mockResolvedValue(finishedState('s-1'));
+    await act(async () => {
+      await result.current.act('stand');
+    });
+    expect(result.current.phase).toBe('settled');
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(startBlackjackSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('reset 回到 idle 并清错误，随后可重新开局', async () => {
+    vi.mocked(startBlackjackSession)
+      .mockResolvedValueOnce(playingState('s-1'))
+      .mockResolvedValueOnce(playingState('s-2'));
+    const { result } = renderHook(() => useBlackjackGame());
+    await act(async () => {
+      await result.current.start();
+    });
+    vi.mocked(playBlackjackAction).mockResolvedValue(finishedState('s-1'));
+    await act(async () => {
+      await result.current.act('stand');
+    });
+    act(() => {
+      result.current.reset();
+    });
+    expect(result.current.phase).toBe('idle');
+    expect(result.current.state).toBeNull();
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(startBlackjackSession).toHaveBeenCalledTimes(2);
+    expect(result.current.state?.sessionId).toBe('s-2');
+    expect(result.current.phase).toBe('playing');
   });
 
   it('busy 重入保护：start 进行中重复触发不并发发第二次请求', async () => {
@@ -106,6 +164,28 @@ describe('useBlackjackGame', () => {
     expect(result.current.phase).toBe('playing');
   });
 
+  it('组件卸载时 abort 进行中的请求，响应到达后不再更新状态', async () => {
+    const d = deferred<BlackjackStateView>();
+    const captured: { signal: AbortSignal | null } = { signal: null };
+    vi.mocked(startBlackjackSession).mockImplementation((opts) => {
+      captured.signal = opts?.signal ?? null;
+      return d.promise;
+    });
+    const { result, unmount } = renderHook(() => useBlackjackGame());
+    let first: Promise<void> = Promise.resolve();
+    act(() => {
+      first = result.current.start();
+    });
+    unmount();
+    expect(captured.signal?.aborted).toBe(true);
+    await act(async () => {
+      d.resolve(playingState('s-1'));
+      await first;
+    });
+    // 卸载后响应到达，不再 setState
+    expect(result.current.state).toBeNull();
+  });
+
   it('act 成功更新 state；终局响应派生为 settled', async () => {
     vi.mocked(startBlackjackSession).mockResolvedValue(playingState('s-1'));
     const { result } = renderHook(() => useBlackjackGame());
@@ -116,7 +196,7 @@ describe('useBlackjackGame', () => {
     await act(async () => {
       await result.current.act('stand');
     });
-    expect(playBlackjackAction).toHaveBeenCalledWith('s-1', 'stand');
+    expect(playBlackjackAction).toHaveBeenCalledWith('s-1', 'stand', expect.anything());
     expect(result.current.phase).toBe('settled');
     expect(result.current.state?.result).toBe('win');
     expect(result.current.busy).toBe(false);
@@ -138,17 +218,17 @@ describe('useBlackjackGame', () => {
     expect(playBlackjackAction).toHaveBeenCalledTimes(1);
   });
 
-  it('act 失败：写入 error 并保留上一个 state', async () => {
+  it('act 失败：写入错误并保留上一个 state', async () => {
     vi.mocked(startBlackjackSession).mockResolvedValue(playingState('s-1'));
     const { result } = renderHook(() => useBlackjackGame());
     await act(async () => {
       await result.current.start();
     });
-    vi.mocked(playBlackjackAction).mockRejectedValue(new Error('请求失败（400）'));
+    vi.mocked(playBlackjackAction).mockRejectedValue(new ApiError('动作非法', 400));
     await act(async () => {
       await result.current.act('hit');
     });
-    expect(result.current.error).toBe('请求失败（400）');
+    expect(result.current.error).toEqual({ message: '动作非法', status: 400 });
     expect(result.current.phase).toBe('playing');
   });
 });

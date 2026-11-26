@@ -17,7 +17,7 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 | 目录 | 职责 | 状态 |
 |---|---|---|
 | `src/api/` | 数据层：统一请求封装（`http.ts`）+ 各游戏类型化 API；**唯一允许发网络请求的地方** | 已建（http + blackjack；auth 待建） |
-| `src/games/blackjack/` | 21 点：`hooks/` 游戏状态机（调用 api、管理回合状态）+ `components/` 界面 | hooks 已建（含单测），界面待建 |
+| `src/games/blackjack/` | 21 点：`hooks/` 游戏状态机（调用 api、管理回合状态）+ `components/` 界面 | hooks 已建（含单测，支持 reset / 结构化错误 / 卸载中止），界面待建 |
 | `src/games/running-fast/` | 跑得快界面 | 待建 |
 | `src/components/cards/` | 扑克牌公共组件：自有 `PlayingCard`（props: `rank`/`suit`）薄封装，内部转调 deck-suit | 待建（第三阶段） |
 
@@ -40,9 +40,33 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 
 - **已装**：Vite + React 19 + TypeScript；Tailwind CSS v4（`@tailwindcss/vite` 插件，入口 `src/index.css`）；oxlint（`npm run lint`）；Vitest + jsdom + @testing-library/react（`npm run test`，只测 hooks/工具，mock `src/api/`）
 - **待装**：react-router v7（选型已定稿，接入在第二阶段）；deck-suit 牌面封装（第三阶段）
-- `useBlackjackGame` 已有单测覆盖：开局成功/失败、操作成功/失败、终局 settled 派生、busy 重入保护
-- 首页为游戏大厅占位页；`useBlackjackGame` 尚未接入页面（骨架阶段，页面接入为下一提交）
+- `useBlackjackGame` 已有单测覆盖：开局成功/失败（错误保留 `ApiError.status`）、对局中/终局后重开保护、`reset` 重开一局、操作成功/失败、终局 settled 派生、busy 重入保护、卸载中止
+- `src/api/` 另有 `http.test.ts` 覆盖 URL 拼接 / Content-Type 条件 / Authorization 注入 / 错误结构化 / 非 JSON 校验 / 网络异常包装
+- 首页为游戏大厅占位页；`useBlackjackGame` 尚未接入页面（页面接入与目录分层重构为下一提交）
 - 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
+
+## 认证收口约定（待 AuthContext 落地）
+
+- `setAccessToken`（`src/api/http.ts`）当前即为**联调注入点**：认证模块落地前可用它手动注入 token 做真实开局联调
+- AuthContext + `api/auth.ts` 落地后：token 注入、localStorage 凭据持久化、401 静默重登重试**统一收口在 api/ 层**，禁止散落到游戏 hook；游戏 hook 的 `error.status` 仅用于展示与判断（401 → 触发重登流程）
+
+## 分层演进方向（下一提交落地）
+
+目标结构（依赖单向 `pages → games/*/hooks → api`，components 只收 props）：
+
+```text
+src/
+  app/        # App.tsx、router、providers（AuthProvider）
+  pages/      # LobbyPage / BlackjackPage / 路由页
+  components/ # 纯展示：cards/PlayingCard、ui/*
+  games/      # hooks/ + components/（沿用现目录）
+  api/        # 传输层：config.ts、http.ts、auth.ts、blackjack.ts
+  shared/     # config、constants、utils
+```
+
+- 引入 `@/*` 别名（tsconfig.app.json paths + vite.config.ts resolve.alias）消除 `../../../` 深层相对导入
+- api 边界做 DTO→视图模型映射（显式控制「庄家暗牌」等展示语义），后端契约类型不泄漏到 UI
+- 每目录一个 `index.ts` 定义公开面，禁止跨目录深引用
 
 ## 职责边界
 
