@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
-// 只测 hooks 与工具函数（与后端 Vitest 栈一致）；组件交互靠狗粮
+// 单测为主：hooks 与工具函数（mock src/api/）；页面接入后补少量关键流程组件级测试；
+// 跨层链路（如 401 重登）在 api 层用 stub fetch 测，端到端靠狗粮/联调
 export default defineConfig({
   test: {
     environment: 'jsdom',
