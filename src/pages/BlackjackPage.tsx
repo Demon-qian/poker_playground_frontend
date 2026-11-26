@@ -20,35 +20,13 @@ function Hand({ cards }: { cards: Array<{ rank: string; suit: string }> }) {
   );
 }
 
-/** 21 点（最小可玩界面：hook 已就绪，牌面组件第三阶段 deck-suit 美化） */
-export function BlackjackPage() {
-  const { status, isGuest, player } = useAuth();
+/** 对局面板：以 player.id 为 key 挂载——身份切换（手动登录/被重注册）时强制重置对局，
+ *  避免旧 sessionId 的后续操作作用于新身份 */
+function BlackjackGamePanel() {
   const { phase, state, error, busy, start, act, reset } = useBlackjackGame();
 
-  if (status === 'booting') {
-    return <p className="px-6 py-10 text-emerald-300">正在准备游客身份…</p>;
-  }
-  if (status === 'needs-login' || status === 'error') {
-    return (
-      <p className="px-6 py-10 text-emerald-300">
-        会话不可用，请先
-        <Link to="/login" className="underline">
-          登录
-        </Link>
-      </p>
-    );
-  }
-
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-10">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">21 点</h1>
-        <span className="text-sm text-emerald-400">
-          {player?.nickname}
-          {isGuest && '（游客）'}
-        </span>
-      </div>
-
+    <div className="flex flex-col gap-4">
       {error && (
         <p className="rounded-lg border border-red-800 bg-red-950 px-4 py-2 text-sm text-red-300" role="alert">
           {error.message}
@@ -80,7 +58,9 @@ export function BlackjackPage() {
             <Hand cards={state.playerHand} />
           </div>
           <p className="text-center text-lg font-semibold" data-testid="blackjack-result">
-            {state.status === 'finished' && state.result ? RESULT_LABEL[state.result] : `你的回合（${state.playerScore} 点）`}
+            {state.status === 'finished' && state.result
+              ? RESULT_LABEL[state.result]
+              : `你的回合（${state.playerScore} 点）`}
           </p>
           {state.status === 'player_turn' ? (
             <div className="flex justify-center gap-3">
@@ -111,6 +91,38 @@ export function BlackjackPage() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** 21 点页面（最小可玩界面：牌面组件第三阶段 deck-suit 美化） */
+export function BlackjackPage() {
+  const { status, isGuest, player } = useAuth();
+
+  if (status === 'booting') {
+    return <p className="px-6 py-10 text-emerald-300">正在准备游客身份…</p>;
+  }
+  if (status === 'needs-login' || status === 'error') {
+    return (
+      <p className="px-6 py-10 text-emerald-300">
+        会话不可用，请先
+        <Link to="/login" className="underline">
+          登录
+        </Link>
+      </p>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-10">
+      <div className="flex items-baseline justify-between">
+        <h1 className="text-2xl font-bold">21 点</h1>
+        <span className="text-sm text-emerald-400">
+          {player?.nickname}
+          {isGuest && '（游客）'}
+        </span>
+      </div>
+      <BlackjackGamePanel key={player?.id ?? 0} />
     </div>
   );
 }

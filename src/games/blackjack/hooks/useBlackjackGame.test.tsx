@@ -5,7 +5,7 @@ import { playBlackjackAction, startBlackjackSession } from '@/api/blackjack';
 import type { BlackjackStateView } from '@/api/blackjack';
 import { useBlackjackGame } from './useBlackjackGame';
 
-vi.mock('../../../api/blackjack', () => ({
+vi.mock('@/api/blackjack', () => ({
   startBlackjackSession: vi.fn(),
   playBlackjackAction: vi.fn(),
 }));

@@ -36,14 +36,14 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
    - 已知代价：localStorage 被清 → 游客账号永久丢失（战绩成孤儿数据），首期可接受
    - 已知代价（2026-11-26 补）：localStorage 明文保存游客密码，XSS 下凭据泄露——无 refresh token 机制下的权衡，首期接受；多标签页同时开关会互相覆盖凭据/token，首期按「单 tab 主导、最后写入者胜」处理，不做 storage 事件同步
 3. **牌面渲染：deck-suit 试用 + 薄封装**。`src/components/cards/` 内自有 `PlayingCard` 接收 `rank`/`suit`，内部转调库组件；后端契约类型不泄漏到 UI，样式全站一处调整，将来换库（或回退纯 CSS ♠♥♦♣ 方案）只改封装层
-4. **测试：Vitest 优先单测 hooks 与工具函数**（与后端测试栈一致，mock `src/api/`），组件交互靠狗粮；`vi.fn()` 而非 `jest.fn()`。**补充（2026-11-26 微调）**：页面接入后，对关键流程（游客首访注册、登录-开局-结算链路）补少量组件级测试，仍以单测为主、不追求覆盖率指标
+4. **测试：Vitest 优先单测 hooks 与工具函数**（与后端测试栈一致，mock `src/api/`），组件交互靠狗粮；`vi.fn()` 而非 `jest.fn()`。**补充（2026-11-26 微调，三轮评审修正）**：页面接入后的组件级测试只覆盖 **UI 分支展示**（游客首访注册、登录错误提示）；「登录-开局-结算」跨层链路由 api 层 stub fetch 单测 + 真实狗粮覆盖，mock 掉 api 层的组件测试无法验证该链路，不做过早声称
 5. **状态管理：不引入状态库**。会话式游戏 + 登录态用 `useState/useReducer` + Context 足够，遵循项目最小可玩原则
 
 ## 基础设施现状（已装 / 待装）
 
 - **已装**：Vite + React 19 + TypeScript；Tailwind CSS v4（`@tailwindcss/vite` 插件，入口 `src/index.css`）；oxlint（`npm run lint`）；Vitest + jsdom + @testing-library/react（`npm run test`）；react-router v7（library 模式，已接入）；`@/*` 别名（tsconfig paths + vite resolve.alias）；认证模块（`api/auth.ts` + `AuthProvider`，游客自动注册 / 静默重登 / 401 链路已实现）
 - **待装**：deck-suit 牌面封装（第三阶段）；`@testing-library/user-event`（组件测试需要交互时评估）
-- 单测覆盖（28 例）：401 链路六边界（auth 跳过 / 无凭据注册 / 静默重登 / guest-only 重注册 / single-flight / 重试上限）、http 工具、`useBlackjackGame` 全分支、游客首访注册与登录错误展示（组件级）
+- 单测覆盖（30 例）：401 链路七用例（auth 跳过 / 无凭据注册 / 静默重登 / guest-only 重注册 / single-flight / 重登+重注册双失败即终止 / **重登成功但重试仍 401 → phase 2 → 重试上限 = 原请求 + 2 次全链路**）、bootstrap 并发幂等、http 工具、`useBlackjackGame` 全分支、游客首访注册与登录错误展示（组件级 UI 分支）
 - 首页为游戏大厅（含后端 health 联调展示）；21 点可真实开局（token 注入已由 AuthProvider 接通）
 - 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
 
@@ -61,12 +61,14 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 
 边界条件（实现时逐条落实，单测逐条覆盖）：
 
-1. **auth 接口跳过拦截**：`register` / `login` 自身的 401/4xx 不参与本链路，直接向上抛，否则递归
+1. **auth / health 接口跳过拦截**：`register` / `login` 自身的 401/4xx 不参与本链路（否则递归）；`health` 为公开接口，同样跳过，避免异常响应触发游客注册
 2. **仅游客可静默重注册**：重注册只允许当前身份为游客且本地有 guest 凭据时发生；**正式账号** token 失效一律走 `auth:expired` → 登录页，禁止静默切换成游客（会换 player_id、旧战绩失联）
 3. **无凭据分支**：本地无凭据（首访 / localStorage 被清）收到 401 → 直接走「注册新游客」入口
-4. **并发 single-flight**：多请求同时 401 共享同一个重登/重注册 Promise（in-flight 复用），不并发发起多次；重试时统一取最新 token
+4. **并发 single-flight（按 phase 分桶 + 全局串行化）**：同 phase 的并发 401 共享同一个恢复 Promise；跨 phase 恢复串行执行（phase 2 进行中时 phase 1 排队等待其完成后再读最新会话），防止旧凭据重登把新注册会话回滚；重试统一取最新 token
 5. **重试实现约束**：在 `apiFetch` 内保存 `path/init` 快照重试（Headers/body 可能已被消费），重试责任不交给调用方；仅对 401 重试；重注册必须生成**新的** `guest_<uuid>`，不得复用旧 username（注册冲突）
-6. **测试分层**：401 链路在 api 层用 stub fetch 单测（覆盖 auth 跳过 / single-flight / guest-only 重注册）；组件级只测 UI 分支展示；完整跨层链路靠狗粮联调，mock 掉 api 层的组件测试无法验证该链路
+6. **会话代次（era）**：每次会话落地（恢复成功 / 手动登录 / 注册）era+1；`auth:expired` 按 era 去重（同一代次只发一次），且任何会话落地后陈旧的 emit 自动失效——防止并发下多个耗尽链路重复通知、或晚到的 401 清掉刚落地的新会话
+7. **启动幂等**：`bootstrapAuth` 模块级缓存进行中的 Promise（失败清空）——StrictMode 双调用 / retryBoot 连点共享同一次执行，不会重复注册多个游客账号
+8. **测试分层**：401 链路在 api 层用 stub fetch 单测（覆盖 auth 跳过 / single-flight / guest-only 重注册 / phase 2 全链路重试上限 / bootstrap 并发幂等）；组件级只测 UI 分支展示；完整跨层链路靠狗粮联调，mock 掉 api 层的组件测试无法验证该链路
 
 ## 分层演进（2026-11-26 已落地 app/ pages/ 与 @ 别名）
 

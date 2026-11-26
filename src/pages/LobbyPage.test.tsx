@@ -18,8 +18,6 @@ vi.mock('@/api/auth', () => ({
   clearSession: vi.fn(),
   loginWithCredentials: vi.fn(),
   registerWithCredentials: vi.fn(),
-  onAuthExpired: vi.fn(() => () => {}),
-  setAccessToken: vi.fn(),
 }));
 
 vi.mock('@/api/health', () => ({

@@ -67,16 +67,46 @@ function toMessage(data: unknown, fallback: string): string {
   return fallback;
 }
 
-/** 并发 401 single-flight：同一恢复阶段共享同一个 Promise，不并发重登/重注册 */
-let inFlightRecovery: Promise<boolean> | null = null;
+/** 并发恢复 single-flight：同 phase 共享同一 Promise；跨 phase 全局串行化——
+ *  phase 2（重注册）进行中时 phase 1（静默重登）排队等待其完成后再读最新会话，
+ *  避免旧凭据重登把新注册会话回滚。 */
+const inFlightRecovery = new Map<1 | 2, Promise<boolean>>();
+let recoveryChain: Promise<unknown> = Promise.resolve();
+
+/** 会话代次：每次会话落地（恢复成功 / 手动登录 / 注册）+1；emit 按 era 去重，
+ *  防止并发下多个耗尽链路重复触发，或陈旧 401 清掉刚落地的新会话 */
+let recoveryEra = 0;
+let emittedEra = -1;
+
+/** 会话被替换（登录 / 注册 / 恢复成功）时由 auth 层调用，使陈旧 emit 失效 */
+export function noteSessionReplaced(): void {
+  recoveryEra += 1;
+}
+
+/** 仅测试用：重置恢复链路的 era 与 in-flight 状态 */
+export function resetRecoveryStateForTests(): void {
+  inFlightRecovery.clear();
+  recoveryChain = Promise.resolve();
+  recoveryEra = 0;
+  emittedEra = -1;
+}
 
 function recoverAuth(phase: 1 | 2): Promise<boolean> {
-  if (inFlightRecovery) return inFlightRecovery;
+  const pending = inFlightRecovery.get(phase);
+  if (pending) return pending;
   if (!recoveryHandler) return Promise.resolve(false);
-  inFlightRecovery = recoveryHandler(phase).finally(() => {
-    inFlightRecovery = null;
-  });
-  return inFlightRecovery;
+  const attempt = recoveryChain
+    .then(() => recoveryHandler!(phase))
+    .then((ok) => {
+      if (ok) recoveryEra += 1;
+      return ok;
+    })
+    .finally(() => {
+      inFlightRecovery.delete(phase);
+    });
+  recoveryChain = attempt.catch(() => undefined);
+  inFlightRecovery.set(phase, attempt);
+  return attempt;
 }
 
 /** 发送请求：每次（含重试）重建 headers，Authorization 取当前最新 token */
@@ -121,7 +151,11 @@ export async function apiFetch<T>(
       if (response.status !== 401) break;
     }
     if (response.status === 401) {
-      emitAuthExpired();
+      // era 未变化说明期间没有任何会话落地成功，本次耗尽只需通知一次
+      if (emittedEra !== recoveryEra) {
+        emittedEra = recoveryEra;
+        emitAuthExpired();
+      }
     }
   }
 

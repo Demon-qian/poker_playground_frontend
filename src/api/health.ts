@@ -8,5 +8,6 @@ export interface HealthView {
 }
 
 export function getHealth(opts: { signal?: AbortSignal } = {}): Promise<HealthView> {
-  return apiFetch<HealthView>('/health', { signal: opts.signal });
+  // health 是公开接口：跳过 401 恢复链路，避免异常响应触发游客注册
+  return apiFetch<HealthView>('/health', { skipAuthRetry: true, signal: opts.signal });
 }

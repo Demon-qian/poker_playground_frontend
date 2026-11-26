@@ -31,7 +31,7 @@ npm run dev   # http://localhost:5173
 ```bash
 npm run build     # 类型检查 + 构建
 npm run lint      # oxlint 静态检查
-npm run test      # Vitest（只测 hooks 与工具函数）
+npm run test      # Vitest（单测 hooks/工具/api 层 + 少量组件级 UI 分支测试）
 npm run preview   # 预览构建产物
 ```
 

@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiFetch, onAuthExpired, setAccessToken } from './http';
-import { loadSession, saveSession } from './auth';
+import {
+  ApiError,
+  apiFetch,
+  onAuthExpired,
+  resetRecoveryStateForTests,
+  setAccessToken,
+} from './http';
+import { bootstrapAuth, loadSession, saveSession } from './auth';
 import type { AuthSession } from './auth';
 
 /** 轻量 response 桩：不依赖全局 Response */
@@ -39,14 +45,13 @@ function presetSession(overrides: Partial<AuthSession> = {}): AuthSession {
 }
 
 describe('401 恢复链路（api 层收口）', () => {
-  let calls: unknown[][] = [];
   const authExpired = vi.fn();
   let offExpired: () => void = () => {};
 
   beforeEach(() => {
     localStorage.clear();
     setAccessToken(null);
-    calls = [];
+    resetRecoveryStateForTests();
     authExpired.mockClear();
     offExpired = onAuthExpired(authExpired);
   });
@@ -55,12 +60,14 @@ describe('401 恢复链路（api 层收口）', () => {
     vi.unstubAllGlobals();
   });
 
-  /** 按调用序返回响应的 fetch 桩 */
+  /** 按调用序返回响应的 fetch 桩；响应耗尽再收到请求视为测试预期外的多余调用，直接失败 */
   function stubFetch(responses: Array<ReturnType<typeof fakeResponse>>) {
     const fetchMock = vi.fn().mockImplementation(() => {
       const response = responses.shift();
-      calls.push(fetchMock.mock.calls[fetchMock.mock.calls.length - 1]);
-      return Promise.resolve(response ?? fakeResponse({ statusCode: 500, message: 'mock 缺响应' }, { ok: false, status: 500 }));
+      if (!response) {
+        return Promise.reject(new Error('mock 响应已耗尽：出现了预期外的请求'));
+      }
+      return Promise.resolve(response);
     });
     vi.stubGlobal('fetch', fetchMock);
     return fetchMock;
@@ -175,7 +182,7 @@ describe('401 恢复链路（api 层收口）', () => {
     expect(authHeaderOf(fetchMock.mock.calls[4])).toBe('Bearer shared-token');
   });
 
-  it('重试两次仍 401 → emit auth:expired 一次并抛错', async () => {
+  it('重登与重注册均失败 → emit auth:expired 一次并抛错（原请求未重试）', async () => {
     presetSession();
     const fetchMock = stubFetch([
       fakeResponse({ statusCode: 401 }, { ok: false, status: 401 }),
@@ -188,8 +195,45 @@ describe('401 恢复链路（api 层收口）', () => {
     }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(401);
-    // 原请求 + 重登 + 重注册尝试（phase2 返回 false 因为 register 500）= 3 次调用
+    // 原请求 + 重登(401) + 重注册尝试(500) = 3 次调用；恢复失败无重试价值
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(authExpired).toHaveBeenCalledTimes(1);
+  });
+
+  it('重登成功但重试仍 401 → phase 2 重注册 → 第二次重试成功（重试上限 = 原请求 + 2）', async () => {
+    presetSession({ username: 'guest_old' });
+    const fetchMock = stubFetch([
+      fakeResponse({ statusCode: 401 }, { ok: false, status: 401 }),
+      fakeResponse({ access_token: 'fresh-1', player: playerOf('guest_old') }),
+      fakeResponse({ statusCode: 401 }, { ok: false, status: 401 }),
+      fakeResponse({ access_token: 'reborn-2', player: playerOf('guest_reborn') }),
+      fakeResponse({ sessionId: 's-1' }),
+    ]);
+    const result = await apiFetch<{ sessionId: string }>('/blackjack/sessions', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    expect(result.sessionId).toBe('s-1');
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    // 第一次重试带重登后的 token，第二次重试带重注册后的 token（均取最新）
+    expect(authHeaderOf(fetchMock.mock.calls[2])).toBe('Bearer fresh-1');
+    expect(authHeaderOf(fetchMock.mock.calls[4])).toBe('Bearer reborn-2');
+    // 重注册生成新 uuid，不与旧用户名相同
+    expect(String(bodyOf(fetchMock.mock.calls[3]).username)).toMatch(/^guest_/);
+    expect(String(bodyOf(fetchMock.mock.calls[3]).username)).not.toBe('guest_old');
+    expect(authExpired).not.toHaveBeenCalled();
+  });
+
+  it('并发 bootstrap（StrictMode 双调用场景）只注册一次游客', async () => {
+    const fetchMock = stubFetch([
+      fakeResponse({ access_token: 'boot-1', player: playerOf('guest_boot') }),
+    ]);
+    const [a, b] = await Promise.all([bootstrapAuth(), bootstrapAuth()]);
+    expect(a.player.username).toBe('guest_boot');
+    expect(b.player.username).toBe('guest_boot');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // 成功结果被缓存：后续调用不再发请求
+    await bootstrapAuth();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

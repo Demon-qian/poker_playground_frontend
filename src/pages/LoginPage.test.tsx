@@ -19,8 +19,6 @@ vi.mock('@/api/auth', () => ({
   clearSession: vi.fn(),
   loginWithCredentials: vi.fn(),
   registerWithCredentials: vi.fn(),
-  onAuthExpired: vi.fn(() => () => {}),
-  setAccessToken: vi.fn(),
 }));
 
 import { bootstrapAuth, loginWithCredentials } from '@/api/auth';

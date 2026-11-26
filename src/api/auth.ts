@@ -6,6 +6,7 @@
 import {
   ApiError,
   apiFetch,
+  noteSessionReplaced,
   setAccessToken,
   setAuthRecoveryHandler,
 } from './http';
@@ -41,10 +42,35 @@ export interface AuthSession extends StoredCredentials {
 export function loadSession(): AuthSession | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as AuthSession) : null;
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isAuthSession(parsed)) {
+      // 形状不符（被篡改 / 旧版本结构）当作无会话处理并清除
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
+}
+
+/** 最小形状校验：防止畸形 JSON 被当合法会话使用 */
+function isAuthSession(value: unknown): value is AuthSession {
+  if (typeof value !== 'object' || value === null) return false;
+  const s = value as Record<string, unknown>;
+  const player = s.player as Record<string, unknown> | undefined;
+  return (
+    typeof s.username === 'string' &&
+    typeof s.password === 'string' &&
+    typeof s.isGuest === 'boolean' &&
+    typeof s.accessToken === 'string' &&
+    typeof player === 'object' &&
+    player !== null &&
+    typeof player.id === 'number' &&
+    typeof player.username === 'string' &&
+    typeof player.nickname === 'string'
+  );
 }
 
 export function saveSession(session: AuthSession): void {
@@ -100,6 +126,7 @@ function applySession(resp: AuthResponse, credentials: StoredCredentials): AuthS
   };
   setAccessToken(session.accessToken);
   saveSession(session);
+  noteSessionReplaced();
   return session;
 }
 
@@ -148,15 +175,17 @@ export function registerGuest(): Promise<AuthSession> {
 
 // ---- 启动流程（决策 2）：有未过期 token 直接用 → 过期静默重登 → 游客失效重注册 → 无凭据注册新游客 ----
 
-/** 解析 JWT exp（base64url payload，不验签——前端无密钥，仅用于判断是否过期） */
-function tokenExpiresAt(token: string): number | null {
+/** 解析 JWT exp（base64url payload，不验签——前端无密钥，仅用于判断是否过期）；
+ *  畸形 / 缺 exp 的 token 一律视为已过期，走静默重登链路 */
+function tokenExpiresAt(token: string): number {
   try {
     const [, payload] = token.split('.');
+    if (!payload) return 0;
     const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
     const exp = (JSON.parse(json) as { exp?: unknown }).exp;
-    return typeof exp === 'number' ? exp * 1000 : null;
+    return typeof exp === 'number' ? exp * 1000 : 0;
   } catch {
-    return null;
+    return 0;
   }
 }
 
@@ -210,12 +239,25 @@ async function recoverAuth(phase: 1 | 2): Promise<boolean> {
 
 setAuthRecoveryHandler(recoverAuth);
 
-/** 启动流程：返回可用会话并注入 token；无凭据时自动注册新游客 */
-export async function bootstrapAuth(): Promise<AuthSession> {
+/** 启动流程：返回可用会话并注入 token；无凭据时自动注册新游客。
+ *  幂等：模块级缓存进行中的 bootstrap Promise——StrictMode 双调用 / retryBoot
+ *  连点 / 并发启动共享同一次执行，不会重复注册多个游客账号；失败后清缓存允许重试。 */
+let bootstrapPromise: Promise<AuthSession> | null = null;
+
+export function bootstrapAuth(): Promise<AuthSession> {
+  if (!bootstrapPromise) {
+    bootstrapPromise = doBootstrap().catch((e: unknown) => {
+      bootstrapPromise = null;
+      throw e;
+    });
+  }
+  return bootstrapPromise;
+}
+
+async function doBootstrap(): Promise<AuthSession> {
   const session = loadSession();
   if (session) {
-    const expiresAt = tokenExpiresAt(session.accessToken);
-    if (expiresAt === null || expiresAt > Date.now()) {
+    if (tokenExpiresAt(session.accessToken) > Date.now()) {
       setAccessToken(session.accessToken);
       return session;
     }
