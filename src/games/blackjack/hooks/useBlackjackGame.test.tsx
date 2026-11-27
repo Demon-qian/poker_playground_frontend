@@ -8,6 +8,8 @@ import { useBlackjackGame } from './useBlackjackGame';
 vi.mock('@/api/blackjack', () => ({
   startBlackjackSession: vi.fn(),
   playBlackjackAction: vi.fn(),
+  // 映射纯函数在 src/api/blackjack.test.ts 独立覆盖；本文件透传，聚焦 hook 行为
+  toBlackjackView: (dto: BlackjackStateView) => dto,
 }));
 
 const playingState = (sessionId: string): BlackjackStateView => ({

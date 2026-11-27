@@ -3,10 +3,11 @@
 基于 Vite + React 19 + Tailwind CSS v4 的扑克游戏集合前端。首期实现 21 点和跑得快的游戏界面。
 
 - 路由：react-router v7（library 模式）——已接入（2026-11-26）
-- 牌面：deck-suit（经 `src/components/cards/` 薄封装使用）——第三阶段接入
+- 牌面：`src/components/cards/PlayingCard` 纯 CSS 薄封装——已接入（第三阶段；deck-suit 因 React 19 peer 冲突弃用，详见 `docs/architecture.md` 决策 3）
 - 登录态：游客自动注册——已实现（首次访问自动获得游客身份，详见 `docs/architecture.md` 技术选型决策）
-- 页面：游戏大厅（可进 21 点）/ 21 点（最小可玩）/ 跑得快与历史战绩（占位）/ 登录注册
-- 测试：Vitest（单测 hooks/工具/401 链路 + 少量关键流程组件测试，mock `src/api/`）
+- 页面：游戏大厅（可进 21 点）/ 21 点（成品界面：真牌面、点数徽标、结算横幅、发牌动画）/ 跑得快与历史战绩（占位）/ 登录注册
+- 数据边界：api 层 DTO→视图模型映射（`toBlackjackView`），后端契约类型不出 api 层
+- 测试：Vitest（单测 hooks/工具/401 链路/映射纯函数 + 少量关键流程组件测试，mock `src/api/`）
 
 ## 文档索引
 

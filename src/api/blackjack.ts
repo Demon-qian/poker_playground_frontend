@@ -30,6 +30,41 @@ export interface BlackjackStateView {
 
 export type BlackjackAction = 'hit' | 'stand';
 
+/**
+ * UI 消费的视图模型：展示语义由 toBlackjackView 显式控制，
+ * 契约类型（BlackjackStateView）不出 api 层，UI 组件只消费本类型。
+ */
+export interface BlackjackView {
+  sessionId: string;
+  status: 'player_turn' | 'finished';
+  playerHand: BlackjackCard[];
+  playerScore: number;
+  /** 玩家回合为庄家明牌（1 张），暗牌以 dealerHiddenCount 计数，UI 渲染牌背 */
+  dealerHand: BlackjackCard[];
+  /** 庄家暗牌张数：玩家回合为 1，终局为 0（全部翻明） */
+  dealerHiddenCount: number;
+  /** 仅终局有值 */
+  dealerScore: number | null;
+  /** 仅终局有值 */
+  result: 'win' | 'lose' | 'draw' | null;
+}
+
+/** DTO→视图模型映射（纯函数）：玩家回合庄家区只暴露明牌 + 暗牌计数，dealerScore/result 仅终局暴露 */
+export function toBlackjackView(dto: BlackjackStateView): BlackjackView {
+  const finished = dto.status === 'finished';
+  return {
+    sessionId: dto.sessionId,
+    status: dto.status,
+    playerHand: dto.playerHand,
+    playerScore: dto.playerScore,
+    // 防御：契约约定玩家回合庄家只回明牌 1 张；越界时按「首张明牌 + 其余暗牌」降级
+    dealerHand: finished ? dto.dealerHand : dto.dealerHand.slice(0, 1),
+    dealerHiddenCount: finished ? 0 : Math.max(dto.dealerHand.length - 1, 1),
+    dealerScore: finished ? dto.dealerScore : null,
+    result: finished ? dto.result : null,
+  };
+}
+
 /** 开局（signal 用于 hook 卸载时中止请求） */
 export function startBlackjackSession(opts: { signal?: AbortSignal } = {}): Promise<BlackjackStateView> {
   return apiFetch<BlackjackStateView>('/blackjack/sessions', {

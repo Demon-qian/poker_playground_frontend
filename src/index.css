@@ -1,1 +1,18 @@
 @import "tailwindcss";
+
+/* 发牌入场动画（轻量 CSS transition/keyframes，不引入动画库）：
+   由 HandArea 给每张新牌挂 animate-card-deal，key 变化时重新触发 */
+@keyframes card-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-4deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+.animate-card-deal {
+  animation: card-deal 0.28s ease-out both;
+}

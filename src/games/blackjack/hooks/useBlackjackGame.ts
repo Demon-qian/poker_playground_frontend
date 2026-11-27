@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { playBlackjackAction, startBlackjackSession } from '@/api/blackjack';
+import { playBlackjackAction, startBlackjackSession, toBlackjackView } from '@/api/blackjack';
 import { ApiError } from '@/api/http';
-import type { BlackjackAction, BlackjackStateView } from '@/api/blackjack';
+import type { BlackjackAction, BlackjackView } from '@/api/blackjack';
 
 type BlackjackPhase = 'idle' | 'playing' | 'settled';
 
@@ -33,7 +33,7 @@ function toGameError(e: unknown, fallback: string): BlackjackGameError {
  * （setAccessToken 当前即为联调注入点），游戏 hook 不自行处理认证
  */
 export function useBlackjackGame() {
-  const [state, setState] = useState<BlackjackStateView | null>(null);
+  const [state, setState] = useState<BlackjackView | null>(null);
   const [error, setError] = useState<BlackjackGameError | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlightRef = useRef(false);
@@ -41,9 +41,12 @@ export function useBlackjackGame() {
   const controllerRef = useRef<AbortController | null>(null);
   /** act 用 ref 读最新 state，回调引用保持稳定（不随 state 更新重建）；
    *  ref 只在本 hook 的回调内写入（state 的唯一更新来源），不在 render 期间写 */
-  const stateRef = useRef<BlackjackStateView | null>(null);
+  const stateRef = useRef<BlackjackView | null>(null);
 
   useEffect(() => {
+    // StrictMode 开发模式会「挂载 → 模拟卸载 → 再挂载」，
+    // 重挂载时必须复位 disposedRef，否则后续所有响应被永久丢弃、busy 卡死
+    disposedRef.current = false;
     return () => {
       disposedRef.current = true;
       controllerRef.current?.abort();
@@ -66,8 +69,9 @@ export function useBlackjackGame() {
     try {
       const next = await startBlackjackSession({ signal: controller.signal });
       if (disposedRef.current) return;
-      stateRef.current = next;
-      setState(next);
+      const view = toBlackjackView(next);
+      stateRef.current = view;
+      setState(view);
     } catch (e) {
       if (disposedRef.current || controller.signal.aborted) return;
       setError(toGameError(e, '开局失败'));
@@ -91,8 +95,9 @@ export function useBlackjackGame() {
         signal: controller.signal,
       });
       if (disposedRef.current) return;
-      stateRef.current = next;
-      setState(next);
+      const view = toBlackjackView(next);
+      stateRef.current = view;
+      setState(view);
     } catch (e) {
       if (disposedRef.current || controller.signal.aborted) return;
       setError(toGameError(e, '操作失败'));
