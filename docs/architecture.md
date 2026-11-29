@@ -17,10 +17,10 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 | 目录 | 职责 | 状态 |
 |---|---|---|
 | `src/app/` | 应用壳：`App.tsx`、集中路由表（`router.tsx`）、`AuthProvider`/`useAuth`（登录态） | 已建（2026-11-26） |
-| `src/pages/` | 路由页：大厅 / 21 点 / 跑得快（占位）/ 历史与统计（占位）/ 登录注册 | 已建（21 点成品界面，跑得快界面后续阶段） |
-| `src/api/` | 数据层：`config.ts` + `http.ts`（统一请求 + 401 链路收口）+ `auth.ts`（认证/游客/恢复）+ `health.ts` + `blackjack.ts`；**唯一允许发网络请求的地方** | 已建 |
+| `src/pages/` | 路由页：大厅 / 21 点 / 跑得快 / 历史与统计（占位）/ 登录注册 | 已建（21 点、跑得快均为成品界面） |
+| `src/api/` | 数据层：`config.ts` + `http.ts`（统一请求 + 401 链路收口）+ `auth.ts`（认证/游客/恢复）+ `health.ts` + `blackjack.ts` + `running-fast.ts`；**唯一允许发网络请求的地方** | 已建 |
 | `src/games/blackjack/` | 21 点：`hooks/` 游戏状态机（消费 `BlackjackView` 视图模型）+ `components/`（HandArea / ScoreBadge / ActionBar / ResultBanner） | 已建（含单测，第三阶段界面成型） |
-| `src/games/running-fast/` | 跑得快界面 | 占位页已建，游戏界面待建 |
+| `src/games/running-fast/` | 跑得快：`hooks/` 游戏状态机（照搬 blackjack 防护模式）+ `components/`（BotSeats / TableArea / PlayerHandArea / RunningFastResultBanner） | 已建（第四阶段，2026-11-29 成品 + 单测） |
 | `src/components/cards/` | 扑克牌公共组件：自有 `PlayingCard` 薄封装，纯 CSS 渲染（见决策 3 变更）；牌面基础字面量类型收口在 `types.ts`（全站唯一出处，2026-11-29） | 已建（第三阶段，2026-11-29 类型收口整改） |
 
 **分层依赖方向**：`pages → games/*/hooks → api/`，组件不直接发请求，hooks 不写规则判定逻辑。
@@ -43,9 +43,10 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 
 - **已装**：Vite + React 19 + TypeScript；Tailwind CSS v4（`@tailwindcss/vite` 插件，入口 `src/index.css`）；oxlint（`npm run lint`）；Vitest + jsdom + @testing-library/react（`npm run test`）；react-router v7（library 模式，已接入）；`@/*` 别名（tsconfig paths + vite resolve.alias）；认证模块（`api/auth.ts` + `AuthProvider`，游客自动注册 / 静默重登 / 401 链路已实现）；牌面薄封装（`components/cards/PlayingCard`，纯 CSS，无外部牌面库依赖）
 - **待装**：`@testing-library/user-event`（组件测试需要交互时评估）；~~deck-suit~~（已回退纯 CSS，见决策 3）
-- 单测覆盖（43 例）：401 链路七用例（auth 跳过 / 无凭据注册 / 静默重登 / guest-only 重注册 / single-flight / 重登+重注册双失败即终止 / **重登成功但重试仍 401 → phase 2 → 重试上限 = 原请求 + 2 次全链路**）、bootstrap 并发幂等、http 工具、`useBlackjackGame` 全分支（含 404 清态、卸载→重挂载竞态回归）、21 点关键流程组件测试 4 例（暗牌语义 / 终局翻牌与结算 / busy 禁用 / 404 恢复链路，走**真实** `toBlackjackView`，`api` 网络函数 mock）、游客首访注册与登录错误展示（组件级 UI 分支）、`toBlackjackView` 映射纯函数 7 例（暗牌语义 / 终局字段暴露 / 违约降级 / 终局 result 缺失保留 null）
+- 单测覆盖（62 例，2026-11-29 第四阶段更新）：401 链路七用例（auth 跳过 / 无凭据注册 / 静默重登 / guest-only 重注册 / single-flight / 重登+重注册双失败即终止 / **重登成功但重试仍 401 → phase 2 → 重试上限 = 原请求 + 2 次全链路**）、bootstrap 并发幂等、http 工具、`useBlackjackGame` 全分支（含 404 清态、卸载→重挂载竞态回归）、21 点关键流程组件测试 4 例（暗牌语义 / 终局翻牌与结算 / busy 禁用 / 404 恢复链路，走**真实** `toBlackjackView`，`api` 网络函数 mock）、游客首访注册与登录错误展示（组件级 UI 分支）、`toBlackjackView` 映射纯函数 7 例（暗牌语义 / 终局字段暴露 / 违约降级 / 终局 result 缺失保留 null）、`toRunningFastView` 映射 7 例（kind→文案收口 / 终局 result 与 revealedHands 暴露与降级 / freeTurn 透传）、`useRunningFastGame` 12 例（开局 / play / pass / 终局忽略 / busy 重入 / 卸载中止 / 竞态 / 400 保留状态 / 404 清态，防护模式与 blackjack hook 完全一致）
 - **StrictMode / 竞态注意（2026-11-27 缺陷修复，2026-11-29 补回归测试）**：副作用清理里置位的「已卸载」ref（如 `disposedRef`）必须在 effect 重跑时复位，否则开发模式双挂载后响应被永久丢弃；卸载→重挂载窗口内旧响应晚到会污染新实例——hook 成功分支已补 `signal.aborted` 检查，并有专门回归用例。单测默认不开 StrictMode，此类问题靠竞态回归用例 + 狗粮双保险
-- 首页为游戏大厅（含后端 health 联调展示）；21 点可真实开局（token 注入已由 AuthProvider 接通）
+- 首页为游戏大厅（含后端 health 联调展示）；21 点与跑得快均可真实开局（token 注入已由 AuthProvider 接通）
+- **跑得快 UI 约定（2026-11-29 第四阶段）**：牌型文案（单张/对子/三张/顺子/炸弹）由 `toRunningFastView` 映射层收口，UI 不自行解释 `kind` 字面量；手牌多选交互以 `cardKey`（rank-suit）为选中键，成功动作后经 `useEffect([state])` 清空选牌（400 错误不清空，保留选牌供调整）；`freeTurn` 时禁用过牌并提示「自由出牌权：必须出牌，不能过」；终局 `revealedHands` 揭示电脑手牌；终局脏 DTO（result 缺失）兜底与 21 点口径一致。狗粮已验证：完整对局结算落库（game_record / running_fast_round / player_game_stats）、400 压不起提示且对局可继续、21 点回归正常
 - 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
 
 ## 认证收口约定（已落地，2026-11-26）

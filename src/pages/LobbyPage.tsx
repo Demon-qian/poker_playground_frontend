@@ -67,7 +67,7 @@ export function LobbyPage() {
           className="rounded-xl border border-emerald-700 bg-emerald-900 px-6 py-4 transition hover:border-emerald-500"
         >
           <div className="text-lg font-semibold">跑得快</div>
-          <div className="text-sm text-emerald-400">1 V 2 电脑 · 计划中</div>
+          <div className="text-sm text-emerald-400">1 V 2 电脑 · 可玩</div>
         </Link>
       </div>
 
