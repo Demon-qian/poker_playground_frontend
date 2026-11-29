@@ -3,21 +3,30 @@ import { listGameRecords, toGameRecordView, toGameTypeParam } from '@/api/game-r
 import type { GameRecordView, HistoryGameFilter } from '@/api/game-records';
 import { ApiError } from '@/api/http';
 
-/** 结构化错误：UI 展示 message（401 链路已由 api 层吸收，不会到达这里） */
+/**
+ * 结构化错误：UI 展示 message；cursor/append 记录失败请求的上下文，
+ * retry 按此重拉当前页（追加失败保留已有列表，首屏失败才清空重拉）。
+ */
 export interface HistoryError {
   message: string;
+  /** 失败请求的游标（首屏为 null） */
+  cursor: number | null;
+  /** 失败请求是否为追加（加载更多） */
+  append: boolean;
 }
 
 /**
  * 历史记录游标分页状态机（前端应用层）：
  * - 筛选切换（setFilter）→ 重置列表并自动拉取首屏（useEffect 驱动）
  * - loadMore 用 next_cursor 追加；next_cursor 为 null 表示没有更多，按钮由 UI 隐藏
- * - 并发防护（代次化飞行锁，2026-11-29 狗粮修复 StrictMode 卡死）：
+ * - retry 按失败上下文重拉：追加失败保留已有 items，首屏失败清空重拉（2026-11-29 整改）
+ * - 并发防护（代次化飞行锁，2026-11-29 整改强化）：
  *   busyEpochRef 记录当前飞行请求所属代次，重入直接忽略；
- *   筛选切换 / 卸载时中止请求并立即释放锁（不必等被中止的 fetch settle），
- *   否则 StrictMode「挂载→模拟卸载→再挂载」下第二次首屏请求会被旧锁挡掉、首屏永久卡死；
- *   finally 只释放自己代次的锁，迟到的旧请求 finally 不会清掉新请求的锁
- * - 请求代次（epoch）：筛选切换 +1，响应回来时代次不匹配即丢弃（旧响应不写进新筛选的列表）
+ *   筛选切换 / 卸载时中止请求并**立即释放锁 + 递增代次**（不等被中止的 fetch settle），
+ *   否则 StrictMode「挂载→模拟卸载→再挂载」下第二次首屏请求会被旧锁挡掉、首屏永久卡死（狗粮缺陷）；
+ *   旧请求 finally 只释放自己代次的锁、只在 controller 仍是自己时清引用——
+ *   迟到的旧请求不会清掉新请求的锁与 controller
+ * - 卸载时 abort 进行中的请求；成功分支检查 signal.aborted，覆盖卸载→重挂载竞态
  */
 export function useGameHistory() {
   const [items, setItems] = useState<GameRecordView[]>([]);
@@ -29,7 +38,7 @@ export function useGameHistory() {
 
   const disposedRef = useRef(false);
   const controllerRef = useRef<AbortController | null>(null);
-  /** 请求代次：筛选切换 +1；响应回来时代次不匹配即丢弃 */
+  /** 请求代次：筛选切换 / 卸载 +1；响应回来时代次不匹配即丢弃 */
   const epochRef = useRef(0);
   /** 当前飞行请求的代次（null = 空闲）；finally 只释放自己代次的锁 */
   const busyEpochRef = useRef<number | null>(null);
@@ -40,10 +49,13 @@ export function useGameHistory() {
   useEffect(() => {
     disposedRef.current = false;
     return () => {
-      // 卸载：请求作废 + 立即释放锁（StrictMode 双挂载下重挂载的请求不被旧锁挡住）
+      // 卸载（含 StrictMode 模拟卸载）：请求作废 + 立即释放锁 + 递增代次——
+      // 重挂载后的新请求不被旧锁挡住，旧请求迟到 settle 也不会清掉新请求的锁
       disposedRef.current = true;
+      epochRef.current += 1;
       busyEpochRef.current = null;
       controllerRef.current?.abort();
+      controllerRef.current = null;
     };
   }, []);
 
@@ -70,10 +82,13 @@ export function useGameHistory() {
       if (disposedRef.current || controller.signal.aborted || epoch !== epochRef.current) return;
       setError({
         message: e instanceof ApiError ? e.message : '加载历史记录失败，请稍后重试',
+        cursor,
+        append,
       });
     } finally {
-      controllerRef.current = null;
-      // 只释放自己代次的锁：代次已推进说明自己已被作废，不得清掉新请求的锁
+      // 只清理自己那一代：controller 引用仍是自己才置 null（不覆盖新请求的）；
+      // 锁同理（代次已推进说明自己已被作废，不得清掉新请求的锁）
+      if (controllerRef.current === controller) controllerRef.current = null;
       if (busyEpochRef.current === epoch) busyEpochRef.current = null;
       if (!disposedRef.current && !controller.signal.aborted) {
         append ? setLoadingMore(false) : setLoading(false);
@@ -87,7 +102,10 @@ export function useGameHistory() {
     filterRef.current = next;
     epochRef.current += 1;
     controllerRef.current?.abort();
+    controllerRef.current = null;
     busyEpochRef.current = null;
+    // 追加进行中切筛选：复位 loadingMore，否则新首屏完成后按钮永久禁用（2026-11-29 整改）
+    setLoadingMore(false);
     setFilterState(next);
     nextCursorRef.current = null;
     setNextCursor(null);
@@ -97,7 +115,7 @@ export function useGameHistory() {
     void fetchPage(null, false);
   }, [fetchPage]);
 
-  // 首次挂载拉取首屏（StrictMode 双挂载安全：第二次执行时 inFlight 已被清理复位）
+  // 首次挂载拉取首屏
   useEffect(() => {
     void fetchPage(null, false);
   }, [fetchPage]);
@@ -107,15 +125,21 @@ export function useGameHistory() {
     void fetchPage(nextCursorRef.current, true);
   }, [fetchPage]);
 
-  /** 手动重试当前筛选的首屏（错误条用） */
+  /** 按失败上下文重试：追加失败保留已有列表重拉当前页，首屏失败清空重拉 */
   const retry = useCallback(() => {
-    if (busyEpochRef.current !== null) return;
+    if (busyEpochRef.current !== null || !error) return;
+    setError(null);
+    if (error.append && error.cursor !== null) {
+      setLoadingMore(true);
+      void fetchPage(error.cursor, true);
+      return;
+    }
     nextCursorRef.current = null;
     setNextCursor(null);
     setItems([]);
     setLoading(true);
     void fetchPage(null, false);
-  }, [fetchPage]);
+  }, [error, fetchPage]);
 
   return { items, nextCursor, filter, loading, loadingMore, error, setFilter, loadMore, retry };
 }

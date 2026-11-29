@@ -39,11 +39,21 @@ export function toPlayerStatsView(dto: PlayerStatsDto): PlayerStatsView {
   };
 }
 
-/** 统计查询（可选 game_type 过滤；signal 用于卸载中止） */
-export function listPlayerStats(
+/**
+ * 统计查询（可选 game_type 过滤；signal 用于卸载中止）。
+ * 契约形状（2026-11-29 整改归一）：不带 game_type 返回数组；带 game_type 后端返回单对象
+ * （该游戏无统计时 404）。本函数统一归一为**数组**返回，调用方无需感知两种形状。
+ */
+export async function listPlayerStats(
   query: { gameType?: string } = {},
   opts: { signal?: AbortSignal } = {},
 ): Promise<PlayerStatsDto[]> {
-  const qs = query.gameType ? `?game_type=${encodeURIComponent(query.gameType)}` : '';
-  return apiFetch<PlayerStatsDto[]>(`/stats${qs}`, { signal: opts.signal });
+  if (!query.gameType) {
+    return apiFetch<PlayerStatsDto[]>('/stats', { signal: opts.signal });
+  }
+  const single = await apiFetch<PlayerStatsDto>(
+    `/stats?game_type=${encodeURIComponent(query.gameType)}`,
+    { signal: opts.signal },
+  );
+  return [single];
 }

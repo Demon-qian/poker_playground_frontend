@@ -107,33 +107,97 @@ describe('useGameHistory（游标分页状态机）', () => {
     );
   });
 
-  it('筛选切换并发防护：旧筛选的 pending 响应被作废，不污染新列表', async () => {
+  it('加载更多进行中切筛选：loadingMore 复位，新首屏完成后追加按钮可用（2026-11-29 整改）', async () => {
+    vi.mocked(listGameRecords)
+      .mockResolvedValueOnce(page([1, 2], 2))
+      .mockImplementationOnce(() => new Promise<GameRecordsPageDto>(() => {})) // 加载更多挂起
+      .mockResolvedValueOnce(page([9], null)); // 切筛选后的新首屏
+    const { result } = renderHook(() => useGameHistory());
+    await act(async () => {});
+    act(() => {
+      result.current.loadMore();
+    });
+    expect(result.current.loadingMore).toBe(true);
+    // 追加请求还挂着，切筛选：loadingMore 立即复位，新首屏完成后保持 false
+    await act(async () => {
+      result.current.setFilter('running-fast');
+    });
+    expect(result.current.loadingMore).toBe(false);
+    expect(result.current.loading).toBe(false);
+    expect(result.current.items.map((item) => item.id)).toEqual([9]);
+  });
+
+  it('追加失败 retry：保留已加载列表按游标重拉当前页，不重复首屏（2026-11-29 整改）', async () => {
+    vi.mocked(listGameRecords)
+      .mockResolvedValueOnce(page([1, 2], 2))
+      .mockRejectedValueOnce(new ApiError('网络异常，请检查后端服务是否可用', 0))
+      .mockResolvedValueOnce(page([3, 4], 4));
+    const { result } = renderHook(() => useGameHistory());
+    await act(async () => {});
+    await act(async () => {
+      result.current.loadMore();
+    });
+    // 追加失败：错误条展示，已加载的 2 条保留
+    expect(result.current.error?.message).toContain('网络异常');
+    expect(result.current.error?.append).toBe(true);
+    expect(result.current.error?.cursor).toBe(2);
+    expect(result.current.items.map((item) => item.id)).toEqual([1, 2]);
+    // retry：按失败上下文重拉当前页（游标 2 追加），共 3 次请求、最终 4 条
+    await act(async () => {
+      result.current.retry();
+    });
+    expect(result.current.error).toBeNull();
+    expect(result.current.items.map((item) => item.id)).toEqual([1, 2, 3, 4]);
+    expect(listGameRecords).toHaveBeenCalledTimes(3);
+    expect(listGameRecords).toHaveBeenLastCalledWith(
+      { gameType: undefined, beforeId: 2, limit: 20 },
+      expect.anything(),
+    );
+  });
+
+  it('筛选切换并发防护：旧请求作废不污染新列表；迟到 settle 不破坏新请求的锁（2026-11-29 强化）', async () => {
     const captured: Array<AbortSignal | null> = [];
-    const d = deferred<GameRecordsPageDto>();
+    const dOld = deferred<GameRecordsPageDto>();
+    const dNew = deferred<GameRecordsPageDto>();
     vi.mocked(listGameRecords)
       .mockImplementationOnce((_query, opts) => {
         // 首屏（all）挂起不返回
         captured.push(opts?.signal ?? null);
-        return d.promise;
+        return dOld.promise;
       })
       .mockImplementationOnce((_query, opts) => {
-        // 切筛选后的新首屏
+        // 切筛选后的新首屏（同样挂起，后手动放行）
         captured.push(opts?.signal ?? null);
-        return Promise.resolve(page([9], null));
+        return dNew.promise;
       });
     const { result } = renderHook(() => useGameHistory());
-    // 首屏还挂着，切筛选：旧请求 abort + 代次作废
+    // 首屏还挂着，切筛选：旧请求 abort + 代次作废 + 立即释放锁
     act(() => {
       result.current.setFilter('running-fast');
     });
-    // 旧请求（all）此刻才 resolve：不得写进 running-fast 列表
+    // 新首屏先完成落地
     await act(async () => {
-      d.resolve(page([1, 2, 3], 3));
+      dNew.resolve(page([9], 9));
     });
     expect(result.current.items.map((item) => item.id)).toEqual([9]);
-    expect(result.current.nextCursor).toBeNull();
+    expect(result.current.nextCursor).toBe(9);
+    // 旧请求此刻才迟到 settle：不得写进 running-fast 列表
+    await act(async () => {
+      dOld.resolve(page([1, 2, 3], 3));
+    });
+    expect(result.current.items.map((item) => item.id)).toEqual([9]);
     // 旧请求被 abort（切筛选时主动中止）
     expect(captured[0]?.aborted).toBe(true);
+    // 迟到的旧 finally 未破坏锁 / controller：loadMore 仍按游标正常追加
+    vi.mocked(listGameRecords).mockResolvedValueOnce(page([10, 11], 11));
+    await act(async () => {
+      result.current.loadMore();
+    });
+    expect(result.current.items.map((item) => item.id)).toEqual([9, 10, 11]);
+    expect(listGameRecords).toHaveBeenLastCalledWith(
+      { gameType: 'running-fast', beforeId: 9, limit: 20 },
+      expect.anything(),
+    );
   });
 
   it('加载失败：写入结构化错误，retry 重拉首屏恢复', async () => {

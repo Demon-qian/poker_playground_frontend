@@ -20,13 +20,16 @@ const RESULT_TONE: Record<string, string> = {
   unknown: 'bg-slate-700 text-slate-200',
 };
 
-/** 统计卡片区：挂载时拉取一次（身份切换经 key 重挂载重新拉取） */
+/** 统计卡片区：挂载时拉取一次（身份切换经父级 key 重挂载重新拉取）；失败可重试 */
 function StatsCards() {
   const [stats, setStats] = useState<PlayerStatsView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** 重试代次：点击重试 +1 触发 effect 重拉 */
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    setError(null);
     listPlayerStats({}, { signal: controller.signal })
       .then((dtos) => {
         if (controller.signal.aborted) return;
@@ -37,10 +40,23 @@ function StatsCards() {
         setError(e instanceof Error && e.message ? e.message : '统计加载失败');
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   if (error) {
-    return <p className="text-sm text-red-300">统计加载失败：{error}</p>;
+    return (
+      <div
+        className="flex flex-col items-center gap-2 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+        role="alert"
+      >
+        <p>统计加载失败：{error}</p>
+        <button
+          onClick={() => setAttempt((a) => a + 1)}
+          className="rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-1.5 text-xs font-semibold text-red-100 transition-colors hover:bg-red-800"
+        >
+          重试
+        </button>
+      </div>
+    );
   }
   if (!stats) {
     return <p className="text-sm text-emerald-400/70">统计加载中…</p>;
@@ -185,8 +201,9 @@ export function HistoryPage() {
         <h1 className="text-2xl font-bold">历史与统计</h1>
         <span className="text-sm text-emerald-400">{player?.nickname}</span>
       </div>
-      <StatsCards />
-      <HistoryPanel key={player?.id ?? 0} />
+      {/* 身份切换经 key 重挂载，统计与历史面板均重新拉取（2026-11-29 整改对齐） */}
+      <StatsCards key={player?.id ?? 0} />
+      <HistoryPanel key={`history-${player?.id ?? 0}`} />
     </div>
   );
 }
