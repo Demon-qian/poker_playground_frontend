@@ -72,12 +72,23 @@ describe('toRunningFastView（DTO→视图模型映射）', () => {
     });
   });
 
-  it('终局防御：revealedHands 缺失时保留 null（UI 不渲染揭示区），result 缺失保留 null（UI 兜底）', () => {
+  it('终局防御（P1-4 前端口径）：result 非 win/lose 脏值降级 null（UI 兜底），revealedHands 缺省归一化为空数组', () => {
+    // result / revealedHands 双缺失
     const dirty: RunningFastStateView = { ...finishedDto, result: null, revealedHands: null };
     const view = toRunningFastView(dirty);
     expect(view.result).toBeNull();
-    expect(view.revealedHands).toBeNull();
+    expect(view.revealedHands).toEqual({ 'bot-1': [], 'bot-2': [] });
     expect(view.status).toBe('finished');
+
+    // result 脏值（契约外字面量）+ revealedHands 缺一个 bot
+    const dirty2 = {
+      ...finishedDto,
+      result: 'draw' as unknown as RunningFastStateView['result'],
+      revealedHands: { 'bot-1': [{ rank: 'A', suit: 'S' }] } as RunningFastStateView['revealedHands'],
+    };
+    const view2 = toRunningFastView(dirty2);
+    expect(view2.result).toBeNull();
+    expect(view2.revealedHands).toEqual({ 'bot-1': [{ rank: 'A', suit: 'S' }], 'bot-2': [] });
   });
 
   it('table 为 null（开局尚无人出牌）时原样透传，freeTurn 语义透传', () => {

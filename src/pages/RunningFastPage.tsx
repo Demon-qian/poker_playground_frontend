@@ -78,8 +78,13 @@ function RunningFastGamePanel() {
       {state && (
         <>
           <BotSeats bots={state.bots} revealedHands={state.revealedHands} />
-          <TableArea table={state.table} />
-          <PlayerHandArea cards={state.playerHand} selected={selected} onToggle={toggle} />
+          <TableArea table={state.table} freeTurn={state.freeTurn} />
+          <PlayerHandArea
+            cards={state.playerHand}
+            selected={selected}
+            onToggle={toggle}
+            finished={state.status === 'finished'}
+          />
 
           {state.status === 'player_turn' ? (
             <div className="flex flex-col items-center gap-2">
@@ -106,7 +111,14 @@ function RunningFastGamePanel() {
               </div>
             </div>
           ) : state.result ? (
-            <RunningFastResultBanner result={state.result} onRestart={reset} />
+            <RunningFastResultBanner
+              result={state.result}
+              onRestart={() => {
+                // 与 404 分支行为一致（2026-11-29 整改）：reset + start 直接开新局
+                reset();
+                void start();
+              }}
+            />
           ) : (
             /* 终局脏 DTO 兜底（与 21 点整改口径一致）：finished 但 result 缺失时
                给出唯一出口，页面不再卡死 */
@@ -115,7 +127,10 @@ function RunningFastGamePanel() {
                 本局结算数据异常，请重新开局
               </p>
               <button
-                onClick={reset}
+                onClick={() => {
+                  reset();
+                  void start();
+                }}
                 className="rounded-lg border border-amber-400/60 bg-amber-900/60 px-4 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-800"
               >
                 重新开局

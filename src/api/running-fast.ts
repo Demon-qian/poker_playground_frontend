@@ -71,9 +71,15 @@ export function toRunningFastView(dto: RunningFastStateView): RunningFastView {
     bots: dto.bots,
     table,
     freeTurn: dto.freeTurn,
-    // 防御：契约约定终局才暴露 result；玩家回合 DTO 携带脏值时按 null 降级
-    result: finished ? dto.result : null,
-    revealedHands: finished ? dto.revealedHands : null,
+    // 防御（2026-11-29 P1-4 前端口径）：result 白名单校验（契约无 draw，脏值降级为 null
+    // 交由 UI 终局兜底提示），revealedHands 缺省归一化为空数组，避免 UI 运行时崩溃
+    result: finished && (dto.result === 'win' || dto.result === 'lose') ? dto.result : null,
+    revealedHands: finished
+      ? {
+          'bot-1': dto.revealedHands?.['bot-1'] ?? [],
+          'bot-2': dto.revealedHands?.['bot-2'] ?? [],
+        }
+      : null,
   };
 }
 

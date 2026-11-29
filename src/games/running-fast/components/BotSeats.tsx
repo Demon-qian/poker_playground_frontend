@@ -31,7 +31,11 @@ export function BotSeats({
             </span>
           </div>
           {revealedHands ? (
-            <div className="flex min-h-10 flex-wrap gap-1" aria-label={`${BOT_LABEL[bot.botId]}的手牌`}>
+            <div
+              role="group"
+              aria-label={`${BOT_LABEL[bot.botId]}的手牌`}
+              className="flex min-h-10 flex-wrap gap-1"
+            >
               {revealedHands[bot.botId].map((card, i) => (
                 <PlayingCard
                   key={`${card.rank}-${card.suit}-${i}`}
