@@ -58,8 +58,22 @@ function BlackjackGamePanel() {
           <HandArea label="你" score={state.playerScore} cards={state.playerHand} />
           {state.status === 'player_turn' ? (
             <ActionBar busy={busy} onHit={() => void act('hit')} onStand={() => void act('stand')} />
+          ) : state.result ? (
+            <ResultBanner result={state.result} onRestart={reset} />
           ) : (
-            state.result && <ResultBanner result={state.result} onRestart={reset} />
+            /* 终局脏 DTO 兜底（2026-11-29 整改）：finished 但 result 缺失时
+               给出唯一出口，页面不再「既无操作栏也无结算横幅」卡死 */
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-amber-500/60 bg-amber-950/60 px-4 py-3">
+              <p className="text-sm font-medium text-amber-200" role="status">
+                本局结算数据异常，请重新开局
+              </p>
+              <button
+                onClick={reset}
+                className="rounded-lg border border-amber-400/60 bg-amber-900/60 px-4 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-800"
+              >
+                重新开局
+              </button>
+            </div>
           )}
         </div>
       )}

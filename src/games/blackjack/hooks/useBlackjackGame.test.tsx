@@ -233,4 +233,43 @@ describe('useBlackjackGame', () => {
     expect(result.current.error).toEqual({ message: '动作非法', status: 400 });
     expect(result.current.phase).toBe('playing');
   });
+
+  it('act 收到 404：清空对局回 idle（旧牌桌不可再操作），错误保留 status 供 UI 引导重开', async () => {
+    vi.mocked(startBlackjackSession).mockResolvedValue(playingState('s-1'));
+    const { result } = renderHook(() => useBlackjackGame());
+    await act(async () => {
+      await result.current.start();
+    });
+    vi.mocked(playBlackjackAction).mockRejectedValue(new ApiError('会话不存在', 404));
+    await act(async () => {
+      await result.current.act('hit');
+    });
+    expect(result.current.state).toBeNull();
+    expect(result.current.phase).toBe('idle');
+    expect(result.current.error).toEqual({ message: '会话不存在', status: 404 });
+    expect(result.current.busy).toBe(false);
+  });
+
+  it('卸载→重挂载竞态：旧实例未决请求的响应不写进重挂载实例（signal.aborted 兜底）', async () => {
+    const d = deferred<BlackjackStateView>();
+    vi.mocked(startBlackjackSession).mockReturnValue(d.promise);
+    const first = renderHook(() => useBlackjackGame());
+    let pending: Promise<void> = Promise.resolve();
+    act(() => {
+      pending = first.result.current.start();
+    });
+    // 卸载：abort + disposedRef 置位
+    first.unmount();
+    // 重挂载：新实例 disposedRef 复位为 false（StrictMode 场景）
+    const second = renderHook(() => useBlackjackGame());
+    expect(second.result.current.phase).toBe('idle');
+    // 旧请求此刻才 resolve：不得污染新实例的状态
+    await act(async () => {
+      d.resolve(playingState('s-old'));
+      await pending;
+    });
+    expect(second.result.current.state).toBeNull();
+    expect(second.result.current.busy).toBe(false);
+    expect(second.result.current.error).toBeNull();
+  });
 });

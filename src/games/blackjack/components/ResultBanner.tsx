@@ -19,9 +19,12 @@ export function ResultBanner({
     <div
       data-testid="blackjack-result"
       className={`flex flex-col items-center gap-3 rounded-lg border px-4 py-4 ${tone}`}
-      role="status"
     >
-      <p className="text-lg font-bold">{text}</p>
+      {/* role="status" 只包结果文案（2026-11-29 整改）：读屏只播报结果，
+          「再来一局」按钮不进入 live region，避免每次状态变化重复播报 */}
+      <p className="text-lg font-bold" role="status">
+        {text}
+      </p>
       <button
         onClick={onRestart}
         className="rounded-lg border border-white/30 bg-white/10 px-5 py-1.5 text-sm font-semibold transition-colors hover:bg-white/20"

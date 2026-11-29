@@ -1,5 +1,5 @@
 import { PlayingCard } from '@/components/cards/PlayingCard';
-import type { BlackjackCard } from '@/api/blackjack';
+import type { PlayingCardModel } from '@/components/cards/types';
 import { ScoreBadge } from './ScoreBadge';
 
 /** 手牌区：点数徽标 + 牌行（暗牌渲染牌背），新牌带发牌入场动画 */
@@ -11,7 +11,8 @@ export function HandArea({
 }: {
   label: string;
   score: number | null;
-  cards: BlackjackCard[];
+  /** 牌面模型（与 api 视图模型结构同源：components/cards/types.ts） */
+  cards: PlayingCardModel[];
   /** 暗牌张数（庄家暗牌阶段 > 0） */
   hiddenCount?: number;
 }) {
@@ -28,7 +29,7 @@ export function HandArea({
           />
         ))}
         {Array.from({ length: hiddenCount }, (_, i) => (
-          <PlayingCard key={`hole-${i}`} rank="" suit="" faceDown className="animate-card-deal" />
+          <PlayingCard key={`hole-${i}`} faceDown className="animate-card-deal" />
         ))}
         {cards.length === 0 && hiddenCount === 0 && (
           <span className="text-sm text-emerald-400/70">等待发牌…</span>

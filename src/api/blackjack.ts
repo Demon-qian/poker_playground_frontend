@@ -3,17 +3,19 @@
  * 组件不直接调用这些函数，一律通过 src/games/blackjack/hooks/ 使用。
  */
 import { apiFetch } from './http';
+import type { CardRank, CardSuit, PlayingCardModel } from '@/components/cards/types';
 
-/** 牌面契约字面量（与后端 common/cards 的 Rank/Suit 对齐），未知点数/花色由后端拒绝 */
-export type BlackjackRank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
+/**
+ * 牌面契约字面量（与后端 common/cards 的 Rank/Suit 对齐）：基础类型收口在
+ * components/cards/types.ts（2026-11-29 整改），此处仅做契约别名，UI 组件层
+ * 直接消费该处类型，不再从本文件 import 原始字面量
+ */
+export type BlackjackRank = CardRank;
 
 /** 花色：S 黑桃 / H 红桃 / D 方块 / C 梅花；UI 展示映射放在组件层，不在此处理 */
-export type BlackjackSuit = 'S' | 'H' | 'D' | 'C';
+export type BlackjackSuit = CardSuit;
 
-export interface BlackjackCard {
-  rank: BlackjackRank;
-  suit: BlackjackSuit;
-}
+export type BlackjackCard = PlayingCardModel;
 
 export interface BlackjackStateView {
   sessionId: string;

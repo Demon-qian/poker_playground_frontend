@@ -16,3 +16,10 @@
 .animate-card-deal {
   animation: card-deal 0.28s ease-out both;
 }
+
+/* 动效降级（2026-11-29 整改）：偏好减少动效的用户直接呈现终态牌面 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-deal {
+    animation: none;
+  }
+}

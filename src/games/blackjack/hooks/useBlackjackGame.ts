@@ -28,7 +28,11 @@ function toGameError(e: unknown, fallback: string): BlackjackGameError {
  *   与「旧响应覆盖新状态」（busy 是异步 state，回调内判断必须走 ref）
  * - start 在已有对局（playing / settled）时忽略，防重复开局悬空旧 session；
  *   重开一局走显式 reset() → idle → start()
- * - 组件卸载时 abort 进行中的请求并跳过 setState，避免卸载后更新
+ * - act 收到 404（会话失效：后端重启丢局）时清空 state/stateRef 回到 idle，
+ *   错误条与「重新开局」并存，旧牌桌不再可操作、失效 session 不会被重复请求
+ * - 组件卸载时 abort 进行中的请求并跳过 setState，避免卸载后更新；
+ *   成功分支同样检查 signal.aborted：覆盖「卸载→重挂载」窗口内旧响应晚到，
+ *   防止旧请求结果写进重挂载实例的状态（2026-11-29 整改）
  * TODO：AuthContext 落地后，token 注入与 401 静默重登重试统一收口在 api/ 层
  * （setAccessToken 当前即为联调注入点），游戏 hook 不自行处理认证
  */
@@ -68,7 +72,7 @@ export function useBlackjackGame() {
     setError(null);
     try {
       const next = await startBlackjackSession({ signal: controller.signal });
-      if (disposedRef.current) return;
+      if (disposedRef.current || controller.signal.aborted) return;
       const view = toBlackjackView(next);
       stateRef.current = view;
       setState(view);
@@ -78,7 +82,7 @@ export function useBlackjackGame() {
     } finally {
       inFlightRef.current = false;
       controllerRef.current = null;
-      if (!disposedRef.current) setBusy(false);
+      if (!disposedRef.current && !controller.signal.aborted) setBusy(false);
     }
   }, []);
 
@@ -94,17 +98,24 @@ export function useBlackjackGame() {
       const next = await playBlackjackAction(current.sessionId, action, {
         signal: controller.signal,
       });
-      if (disposedRef.current) return;
+      if (disposedRef.current || controller.signal.aborted) return;
       const view = toBlackjackView(next);
       stateRef.current = view;
       setState(view);
     } catch (e) {
       if (disposedRef.current || controller.signal.aborted) return;
-      setError(toGameError(e, '操作失败'));
+      const err = toGameError(e, '操作失败');
+      if (err.status === 404) {
+        // 会话失效（后端重启丢局）：清空旧牌桌回到 idle，旧操作按钮随之消失，
+        // 避免错误条与旧牌桌并存时继续向已失效 session 发请求（每次都 404）
+        stateRef.current = null;
+        setState(null);
+      }
+      setError(err);
     } finally {
       inFlightRef.current = false;
       controllerRef.current = null;
-      if (!disposedRef.current) setBusy(false);
+      if (!disposedRef.current && !controller.signal.aborted) setBusy(false);
     }
   }, []);
 

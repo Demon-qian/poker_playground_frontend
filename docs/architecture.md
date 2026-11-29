@@ -21,7 +21,7 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 | `src/api/` | 数据层：`config.ts` + `http.ts`（统一请求 + 401 链路收口）+ `auth.ts`（认证/游客/恢复）+ `health.ts` + `blackjack.ts`；**唯一允许发网络请求的地方** | 已建 |
 | `src/games/blackjack/` | 21 点：`hooks/` 游戏状态机（消费 `BlackjackView` 视图模型）+ `components/`（HandArea / ScoreBadge / ActionBar / ResultBanner） | 已建（含单测，第三阶段界面成型） |
 | `src/games/running-fast/` | 跑得快界面 | 占位页已建，游戏界面待建 |
-| `src/components/cards/` | 扑克牌公共组件：自有 `PlayingCard`（props: `rank`/`suit`/`faceDown`）薄封装，纯 CSS 渲染（见决策 3 变更） | 已建（第三阶段） |
+| `src/components/cards/` | 扑克牌公共组件：自有 `PlayingCard` 薄封装，纯 CSS 渲染（见决策 3 变更）；牌面基础字面量类型收口在 `types.ts`（全站唯一出处，2026-11-29） | 已建（第三阶段，2026-11-29 类型收口整改） |
 
 **分层依赖方向**：`pages → games/*/hooks → api/`，组件不直接发请求，hooks 不写规则判定逻辑。
 
@@ -35,7 +35,7 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
    - 保留手动注册/登录入口（绑定正式账号）；切换正式账号后游客战绩不合并（不同 player_id），首期接受
    - 已知代价：localStorage 被清 → 游客账号永久丢失（战绩成孤儿数据），首期可接受
    - 已知代价（2026-11-26 补）：localStorage 明文保存游客密码，XSS 下凭据泄露——无 refresh token 机制下的权衡，首期接受；多标签页同时开关会互相覆盖凭据/token，首期按「单 tab 主导、最后写入者胜」处理，不做 storage 事件同步
-3. **牌面渲染：薄封装（2026-11-27 落地为纯 CSS 回退方案）**。`src/components/cards/PlayingCard` 接收 `rank`/`suit`（+`faceDown` 牌背），花色符号/红黑映射收口在封装层；后端契约类型不泄漏到 UI，样式全站一处调整。**变更记录**：原决策为 deck-suit 试用，因 deck-suit@0.1.9 peer 依赖 react@^18 与项目 React 19.3 冲突，经确认不强制混装，改用预留的纯 CSS 方案；将来换库只改封装层，调用方 props 不变
+3. **牌面渲染：薄封装（2026-11-27 落地为纯 CSS 回退方案）**。`src/components/cards/PlayingCard` 接收 `rank`/`suit`（+`faceDown` 牌背），花色符号/红黑映射收口在封装层；后端契约类型不泄漏到 UI，样式全站一处调整。**变更记录**：原决策为 deck-suit 试用，因 deck-suit@0.1.9 peer 依赖 react@^18 与项目 React 19.3 冲突，经确认不强制混装，改用预留的纯 CSS 方案；将来换库只改封装层，调用方 props 不变。**类型收口整改（2026-11-29）**：基础字面量类型（`CardRank`/`CardSuit`/`PlayingCardModel`）移至 `components/cards/types.ts` 单一出处，`api/blackjack.ts` 以别名引用（`BlackjackRank` 等），UI 组件（HandArea 等）直接消费 `PlayingCardModel` 而不再 import 契约类型；`PlayingCard` props 收紧为可辨识联合（明牌必须 `rank`/`suit`，`faceDown` 时二者可选），空串占位写法已移除。**边界口径**：`ResultBanner` 消费的 `BlackjackView` 是专为 UI 设计的视图模型（api 层唯一对 UI 开放的类型），不算契约泄漏
 4. **测试：Vitest 优先单测 hooks 与工具函数**（与后端测试栈一致，mock `src/api/`），组件交互靠狗粮；`vi.fn()` 而非 `jest.fn()`。**补充（2026-11-26 微调，三轮评审修正）**：页面接入后的组件级测试只覆盖 **UI 分支展示**（游客首访注册、登录错误提示）；「登录-开局-结算」跨层链路由 api 层 stub fetch 单测 + 真实狗粮覆盖，mock 掉 api 层的组件测试无法验证该链路，不做过早声称
 5. **状态管理：不引入状态库**。会话式游戏 + 登录态用 `useState/useReducer` + Context 足够，遵循项目最小可玩原则
 
@@ -43,8 +43,8 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 
 - **已装**：Vite + React 19 + TypeScript；Tailwind CSS v4（`@tailwindcss/vite` 插件，入口 `src/index.css`）；oxlint（`npm run lint`）；Vitest + jsdom + @testing-library/react（`npm run test`）；react-router v7（library 模式，已接入）；`@/*` 别名（tsconfig paths + vite resolve.alias）；认证模块（`api/auth.ts` + `AuthProvider`，游客自动注册 / 静默重登 / 401 链路已实现）；牌面薄封装（`components/cards/PlayingCard`，纯 CSS，无外部牌面库依赖）
 - **待装**：`@testing-library/user-event`（组件测试需要交互时评估）；~~deck-suit~~（已回退纯 CSS，见决策 3）
-- 单测覆盖（36 例）：401 链路七用例（auth 跳过 / 无凭据注册 / 静默重登 / guest-only 重注册 / single-flight / 重登+重注册双失败即终止 / **重登成功但重试仍 401 → phase 2 → 重试上限 = 原请求 + 2 次全链路**）、bootstrap 并发幂等、http 工具、`useBlackjackGame` 全分支、游客首访注册与登录错误展示（组件级 UI 分支）、`toBlackjackView` 映射纯函数 6 例（暗牌语义 / 终局字段暴露 / 违约降级）
-- **StrictMode 注意（2026-11-27 缺陷修复）**：副作用清理里置位的「已卸载」ref（如 `disposedRef`）必须在 effect 重跑时复位，否则开发模式双挂载后响应被永久丢弃；单测默认不开 StrictMode，此类问题只能靠狗粮发现
+- 单测覆盖（43 例）：401 链路七用例（auth 跳过 / 无凭据注册 / 静默重登 / guest-only 重注册 / single-flight / 重登+重注册双失败即终止 / **重登成功但重试仍 401 → phase 2 → 重试上限 = 原请求 + 2 次全链路**）、bootstrap 并发幂等、http 工具、`useBlackjackGame` 全分支（含 404 清态、卸载→重挂载竞态回归）、21 点关键流程组件测试 4 例（暗牌语义 / 终局翻牌与结算 / busy 禁用 / 404 恢复链路，走**真实** `toBlackjackView`，`api` 网络函数 mock）、游客首访注册与登录错误展示（组件级 UI 分支）、`toBlackjackView` 映射纯函数 7 例（暗牌语义 / 终局字段暴露 / 违约降级 / 终局 result 缺失保留 null）
+- **StrictMode / 竞态注意（2026-11-27 缺陷修复，2026-11-29 补回归测试）**：副作用清理里置位的「已卸载」ref（如 `disposedRef`）必须在 effect 重跑时复位，否则开发模式双挂载后响应被永久丢弃；卸载→重挂载窗口内旧响应晚到会污染新实例——hook 成功分支已补 `signal.aborted` 检查，并有专门回归用例。单测默认不开 StrictMode，此类问题靠竞态回归用例 + 狗粮双保险
 - 首页为游戏大厅（含后端 health 联调展示）；21 点可真实开局（token 注入已由 AuthProvider 接通）
 - 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
 
@@ -86,7 +86,9 @@ src/
 ```
 
 - `@/*` 别名已引入（tsconfig.app.json paths + vite.config.ts / vitest.config.ts resolve.alias），深层相对导入已消除
-- **api 边界 DTO→视图模型映射已落地（第三阶段）**：`toBlackjackView` 纯函数显式控制「庄家暗牌」等展示语义（玩家回合庄家区只给明牌 + `dealerHiddenCount` 暗牌计数，`dealerScore`/`result` 仅终局暴露），hook state 与 UI 组件只消费 `BlackjackView`，契约类型（`BlackjackStateView`）不出 api 层
+- **api 边界 DTO→视图模型映射已落地（第三阶段）**：`toBlackjackView` 纯函数显式控制「庄家暗牌」等展示语义（玩家回合庄家区只给明牌 + `dealerHiddenCount` 暗牌计数，`dealerScore`/`result` 仅终局暴露），hook state 与 UI 组件只消费 `BlackjackView`，契约类型（`BlackjackStateView`）不出 api 层。终局脏 DTO（`result` 缺失）映射层保留 null 不编造结果，由 UI 层兜底提示「结算数据异常 + 重新开局」（2026-11-29）
+- **404 会话失效约定（2026-11-29 整改）**：游戏 hook 收到 404（后端重启丢局）时清空对局状态回 idle，UI 只保留错误条与「重新开局」入口，旧牌桌不可操作、失效 session 不会被重复请求
+- **可访问性（2026-11-29 整改）**：牌面 `role="img"` + `aria-label`（明牌如「黑桃A」、暗牌「暗牌」），角标花色/点数为纯装饰 `aria-hidden`；`ResultBanner` 的 `role="status"` 只包结果文案，按钮移出 live region；`prefers-reduced-motion: reduce` 下关闭发牌动画
 - 目录 `index.ts` 公开面：当前规模暂缓引入，避免过度建设；出现跨目录深引用乱象时再启用
 - **config 归属约定**：`API_BASE_URL` 等传输配置留在 `api/config.ts`（当前消费者为 api 层与大厅页调试展示）；将来出现纯展示常量需求时再放 `shared/`，避免提前建空目录
 

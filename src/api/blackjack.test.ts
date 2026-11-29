@@ -55,6 +55,15 @@ describe('toBlackjackView（DTO→视图模型映射）', () => {
     expect(view.result).toBe('win');
   });
 
+  it('终局防御：result 缺失时保留 null（不编造结果，由 UI 层兜底提示并引导重开）', () => {
+    const dirty: BlackjackStateView = { ...finishedDto, result: null };
+    const view = toBlackjackView(dirty);
+    expect(view.status).toBe('finished');
+    expect(view.result).toBeNull();
+    expect(view.dealerScore).toBe(19);
+    expect(view.dealerHiddenCount).toBe(0);
+  });
+
   it('透传不涉及展示语义的字段（sessionId / status / 玩家手牌点数）', () => {
     const view = toBlackjackView(finishedDto);
     expect(view.sessionId).toBe('s1');
