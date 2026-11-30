@@ -7,14 +7,14 @@ import { useAuth } from '@/app/useAuth';
 
 /** 对局面板：以 player.id 为 key 挂载——身份切换（手动登录/被重注册）时强制重置对局，
  *  避免旧 sessionId 的后续操作作用于新身份 */
-function BlackjackGamePanel() {
+function BlackjackGamePanel({ nickname }: { nickname: string }) {
   const { phase, state, error, busy, start, act, reset } = useBlackjackGame();
 
   return (
     <div className="flex flex-col gap-4">
       {error && (
         <div
-          className="flex flex-col items-center gap-2 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+          className="flex flex-col items-center gap-2 rounded-lg border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
           role="alert"
         >
           <p>{error.message}</p>
@@ -25,7 +25,7 @@ function BlackjackGamePanel() {
                 reset();
                 void start();
               }}
-              className="rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-1.5 text-xs font-semibold text-red-100 transition-colors hover:bg-red-800"
+              className="rounded-lg border border-status-danger/50 bg-status-danger/15 px-4 py-1.5 text-xs font-semibold text-status-danger transition-colors hover:bg-status-danger/25"
             >
               重新开局
             </button>
@@ -34,28 +34,47 @@ function BlackjackGamePanel() {
       )}
 
       {phase === 'idle' && (
-        <div className="flex flex-col items-center gap-3 py-8">
-          <p className="text-emerald-300">挑战庄家，尽量接近 21 点而不爆牌</p>
+        <section className="poker-table flex flex-col items-center justify-center gap-4 px-6 py-16">
+          <p className="text-sm text-white/80">挑战庄家，尽量接近 21 点而不爆牌</p>
           <button
             onClick={() => void start()}
             disabled={busy}
-            className="min-w-32 rounded-lg bg-emerald-600 px-6 py-2 font-semibold text-white transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-w-32 rounded-lg bg-game-bj-accent/90 px-6 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-bj-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? '发牌中…' : '开始对局'}
           </button>
-        </div>
+        </section>
       )}
 
       {state && (
-        <div className="flex flex-col gap-5 rounded-xl border border-emerald-800 bg-emerald-900 p-4 sm:p-6">
-          <HandArea
-            label="庄家"
-            score={state.dealerScore}
-            cards={state.dealerHand}
-            hiddenCount={state.dealerHiddenCount}
-          />
-          <hr className="border-emerald-800" />
-          <HandArea label="你" score={state.playerScore} cards={state.playerHand} />
+        <>
+          {/* 牌桌：庄家在上、玩家在下 */}
+          <section className="poker-table relative px-6 py-8 md:px-10">
+            <HandArea
+              label="庄家"
+              score={state.dealerScore}
+              cards={state.dealerHand}
+              hiddenCount={state.dealerHiddenCount}
+              avatar={
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-tech-cyan/30 bg-panel-2 text-sm font-bold text-tech-cyan"
+                >
+                  庄
+                </span>
+              }
+            />
+            <div
+              aria-hidden="true"
+              className="my-6 flex items-center justify-center gap-2 text-xs tracking-[0.25em] text-white/40"
+            >
+              <span className="h-px w-16 bg-white/15" />
+              BLACKJACK 21
+              <span className="h-px w-16 bg-white/15" />
+            </div>
+            <HandArea label="你" score={state.playerScore} cards={state.playerHand} />
+          </section>
+
           {state.status === 'player_turn' ? (
             <ActionBar busy={busy} onHit={() => void act('hit')} onStand={() => void act('stand')} />
           ) : state.result ? (
@@ -63,25 +82,28 @@ function BlackjackGamePanel() {
           ) : (
             /* 终局脏 DTO 兜底（2026-11-29 整改）：finished 但 result 缺失时
                给出唯一出口，页面不再「既无操作栏也无结算横幅」卡死 */
-            <div className="flex flex-col items-center gap-2 rounded-lg border border-amber-500/60 bg-amber-950/60 px-4 py-3">
-              <p className="text-sm font-medium text-amber-200" role="status">
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 px-4 py-3">
+              <p className="text-sm font-medium text-status-warning" role="status">
                 本局结算数据异常，请重新开局
               </p>
               <button
                 onClick={reset}
-                className="rounded-lg border border-amber-400/60 bg-amber-900/60 px-4 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-800"
+                className="rounded-lg border border-status-warning/50 px-4 py-1.5 text-xs font-semibold text-status-warning transition-colors hover:bg-status-warning/15"
               >
                 重新开局
               </button>
             </div>
           )}
-        </div>
+        </>
       )}
+
+      {/* 玩家昵称（座位身份锚点，屏幕阅读器可见性由上层标题承担） */}
+      <p className="sr-only">当前玩家：{nickname}</p>
     </div>
   );
 }
 
-/** 21 点页面（第三阶段成品观感：真牌面 / 点数徽标 / 结算横幅 / 轻量动画） */
+/** 21 点页面（第六阶段牌桌视觉：翡翠绿桌面 / 庄家座位 / HUD 操作面板） */
 export function BlackjackPage() {
   const { status, isGuest, player } = useAuth();
 
@@ -100,15 +122,20 @@ export function BlackjackPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 md:px-8">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">21 点</h1>
-        <span className="text-sm text-emerald-400">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-2xl font-bold">21 点</h1>
+          <span className="font-display text-xs tracking-[0.25em] text-tech-cyan">
+            BLACKJACK
+          </span>
+        </div>
+        <span className="text-sm text-text-sub">
           {player?.nickname}
           {isGuest && '（游客）'}
         </span>
       </div>
-      <BlackjackGamePanel key={player?.id ?? 0} />
+      <BlackjackGamePanel key={player?.id ?? 0} nickname={player?.nickname ?? '玩家'} />
     </div>
   );
 }

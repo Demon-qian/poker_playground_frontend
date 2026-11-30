@@ -7,7 +7,7 @@ const SEAT_LABEL: Record<RunningFastSeatId, string> = {
   'bot-2': '电脑 2',
 };
 
-/** 桌面出牌区：展示待压制的牌与出牌者 / 牌型文案；table 为 null 时桌面为空 */
+/** 桌面出牌区（第六阶段牌桌视觉）：翡翠绿桌面 + HUD 出牌信息；table 为 null 时桌面为空 */
 export function TableArea({
   table,
   freeTurn = false,
@@ -18,24 +18,24 @@ export function TableArea({
 }) {
   return (
     <section
-      className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-emerald-700 bg-emerald-950/60 p-4"
+      className="poker-table flex flex-col items-center gap-2 p-5"
       data-testid="table-area"
     >
       {table ? (
         <>
-          <span className="text-xs font-medium text-emerald-400">
+          <span className="hud-panel text-xs font-medium text-white/90">
             {freeTurn
               ? `上轮桌面 · ${SEAT_LABEL[table.seat]} 出的 ${table.kindLabel}（可出任意合法牌型）`
               : `${SEAT_LABEL[table.seat]} 出的 ${table.kindLabel}`}
           </span>
-          <div className={`flex flex-wrap justify-center gap-1.5 ${freeTurn ? 'opacity-60' : ''}`}>
+          <div className={`flex flex-wrap justify-center gap-1.5 py-1 ${freeTurn ? 'opacity-60' : ''}`}>
             {table.cards.map((card, i) => (
               <PlayingCard key={`${card.rank}-${card.suit}-${i}`} rank={card.rank} suit={card.suit} />
             ))}
           </div>
         </>
       ) : (
-        <p className="py-2 text-sm text-emerald-400/80">桌面为空，等待出牌</p>
+        <p className="py-3 text-sm text-white/70">桌面为空，等待出牌</p>
       )}
     </section>
   );

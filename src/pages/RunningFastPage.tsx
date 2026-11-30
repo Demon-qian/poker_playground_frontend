@@ -9,7 +9,7 @@ import { RunningFastResultBanner } from '@/games/running-fast/components/Running
 import type { PlayingCardModel } from '@/components/cards/types';
 
 /** 对局面板：以 player.id 为 key 挂载——身份切换时强制重置对局（沿用 21 点模式） */
-function RunningFastGamePanel() {
+function RunningFastGamePanel({ nickname }: { nickname: string }) {
   const { phase, state, error, busy, start, act, reset } = useRunningFastGame();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
@@ -43,7 +43,7 @@ function RunningFastGamePanel() {
     <div className="flex flex-col gap-4">
       {error && (
         <div
-          className="flex flex-col items-center gap-2 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+          className="flex flex-col items-center gap-2 rounded-lg border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
           role="alert"
         >
           <p>{error.message}</p>
@@ -54,7 +54,7 @@ function RunningFastGamePanel() {
                 reset();
                 void start();
               }}
-              className="rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-1.5 text-xs font-semibold text-red-100 transition-colors hover:bg-red-800"
+              className="rounded-lg border border-status-danger/50 bg-status-danger/15 px-4 py-1.5 text-xs font-semibold text-status-danger transition-colors hover:bg-status-danger/25"
             >
               重新开局
             </button>
@@ -63,22 +63,50 @@ function RunningFastGamePanel() {
       )}
 
       {phase === 'idle' && (
-        <div className="flex flex-col items-center gap-3 py-8">
-          <p className="text-emerald-300">3＜4＜…＜A＜2，最先出完手牌者获胜</p>
+        <section className="poker-table flex flex-col items-center justify-center gap-4 px-6 py-16">
+          <p className="text-sm text-white/80">3＜4＜…＜A＜2，最先出完手牌者获胜</p>
           <button
             onClick={() => void start()}
             disabled={busy}
-            className="min-w-32 rounded-lg bg-emerald-600 px-6 py-2 font-semibold text-white transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-w-32 rounded-lg bg-game-rf-accent/90 px-6 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-rf-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? '发牌中…' : '开始对局'}
           </button>
-        </div>
+        </section>
       )}
 
       {state && (
         <>
-          <BotSeats bots={state.bots} revealedHands={state.revealedHands} />
+          <BotSeats
+            bots={state.bots}
+            revealedHands={state.revealedHands}
+            activeSeat={state.table?.seat ?? null}
+          />
           <TableArea table={state.table} freeTurn={state.freeTurn} />
+
+          {/* 玩家座位条：头像 + 昵称 + 回合状态 */}
+          <div
+            className={`hud-panel flex items-center gap-3 rounded-card px-4 py-3 ${
+              state.status === 'player_turn' ? 'animate-seat-pulse border-tech-cyan/40' : ''
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-game-rf-accent/40 bg-panel-2 text-sm font-bold text-game-rf-accent"
+            >
+              {nickname.slice(0, 1)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-text-main">{nickname}</p>
+              <p className="text-xs text-text-sub">
+                {state.status === 'finished' ? '对局结束' : state.freeTurn ? '你的回合 · 自由出牌权' : '等待你行动'}
+              </p>
+            </div>
+            <span className="rounded-full bg-panel-2 px-2 py-0.5 text-xs font-bold text-text-sub">
+              手牌 {state.playerHand.length} 张
+            </span>
+          </div>
+
           <PlayerHandArea
             cards={state.playerHand}
             selected={selected}
@@ -87,9 +115,9 @@ function RunningFastGamePanel() {
           />
 
           {state.status === 'player_turn' ? (
-            <div className="flex flex-col items-center gap-2">
+            <div className="hud-panel flex flex-col items-center gap-2 rounded-panel px-4 py-3">
               {state.freeTurn && (
-                <p className="text-xs font-medium text-amber-300" data-testid="free-turn-hint">
+                <p className="text-xs font-medium text-status-warning" data-testid="free-turn-hint">
                   自由出牌权：必须出牌，不能过
                 </p>
               )}
@@ -97,14 +125,14 @@ function RunningFastGamePanel() {
                 <button
                   onClick={play}
                   disabled={busy || selected.size === 0}
-                  className="min-w-28 rounded-lg bg-emerald-600 px-5 py-2 font-semibold text-white transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-w-28 rounded-lg bg-game-rf-accent/90 px-5 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-rf-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busy ? '出牌中…' : selected.size > 0 ? `出牌（${selected.size}）` : '出牌'}
                 </button>
                 <button
                   onClick={() => void act({ type: 'pass' })}
                   disabled={busy || state.freeTurn}
-                  className="min-w-28 rounded-lg border border-emerald-600 px-5 py-2 font-semibold text-emerald-100 transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-w-28 rounded-lg border border-white/15 px-5 py-2 font-semibold text-text-main transition-colors hover:bg-panel-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   过牌
                 </button>
@@ -122,8 +150,8 @@ function RunningFastGamePanel() {
           ) : (
             /* 终局脏 DTO 兜底（与 21 点整改口径一致）：finished 但 result 缺失时
                给出唯一出口，页面不再卡死 */
-            <div className="flex flex-col items-center gap-2 rounded-lg border border-amber-500/60 bg-amber-950/60 px-4 py-3">
-              <p className="text-sm font-medium text-amber-200" role="status">
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 px-4 py-3">
+              <p className="text-sm font-medium text-status-warning" role="status">
                 本局结算数据异常，请重新开局
               </p>
               <button
@@ -131,7 +159,7 @@ function RunningFastGamePanel() {
                   reset();
                   void start();
                 }}
-                className="rounded-lg border border-amber-400/60 bg-amber-900/60 px-4 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-800"
+                className="rounded-lg border border-status-warning/50 px-4 py-1.5 text-xs font-semibold text-status-warning transition-colors hover:bg-status-warning/15"
               >
                 重新开局
               </button>
@@ -143,7 +171,7 @@ function RunningFastGamePanel() {
   );
 }
 
-/** 跑得快页面（第四阶段成品：三座位布局 / 多选出牌 / 电脑行动展示 / 终局揭示） */
+/** 跑得快页面（第六阶段牌桌视觉：三座位 / 翡翠绿桌面 / HUD 操作面板 / 行动高亮） */
 export function RunningFastPage() {
   const { status, isGuest, player } = useAuth();
 
@@ -162,15 +190,20 @@ export function RunningFastPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 md:px-8">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">跑得快</h1>
-        <span className="text-sm text-emerald-400">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-2xl font-bold">跑得快</h1>
+          <span className="font-display text-xs tracking-[0.25em] text-game-rf-accent">
+            RUNNING FAST
+          </span>
+        </div>
+        <span className="text-sm text-text-sub">
           {player?.nickname}
           {isGuest && '（游客）'}
         </span>
       </div>
-      <RunningFastGamePanel key={player?.id ?? 0} />
+      <RunningFastGamePanel key={player?.id ?? 0} nickname={player?.nickname ?? '玩家'} />
     </div>
   );
 }

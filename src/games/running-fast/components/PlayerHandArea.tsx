@@ -29,10 +29,10 @@ export function PlayerHandArea({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-950/60 px-3 py-1 text-sm font-medium text-emerald-200">
+      <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-panel-2/80 px-3 py-1 text-sm font-medium text-text-main">
         你的手牌
         <span
-          className="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white"
+          className="rounded-full bg-tech-cyan/15 px-2 py-0.5 text-xs font-bold text-tech-cyan"
           data-testid="player-hand-count"
         >
           {cards.length} 张
@@ -51,7 +51,7 @@ export function PlayerHandArea({
               aria-label={isSelected ? `取消选 ${name}` : `选 ${name}`}
               onClick={() => onToggle(key)}
               className={`rounded-md transition-transform duration-150 ${
-                isSelected ? '-translate-y-3 ring-2 ring-amber-400' : 'hover:-translate-y-1'
+                isSelected ? '-translate-y-3 ring-2 ring-tech-cyan' : 'hover:-translate-y-1'
               }`}
             >
               <PlayingCard rank={card.rank} suit={card.suit} />
@@ -59,7 +59,7 @@ export function PlayerHandArea({
           );
         })}
         {cards.length === 0 && (
-          <span className="text-sm text-emerald-400/70" data-testid="hand-empty-hint">
+          <span className="text-sm text-text-sub/70" data-testid="hand-empty-hint">
             {finished ? '手牌已出完' : '等待发牌…'}
           </span>
         )}
