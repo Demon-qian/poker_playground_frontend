@@ -130,6 +130,13 @@ function applySession(resp: AuthResponse, credentials: StoredCredentials): AuthS
   return session;
 }
 
+// ---- 注销账号（2026-11-30 二期 P1；后端匿名化，记录/统计保留） ----
+
+/** 注销当前 token 对应的账号（幂等）。成功后调用方应 clearSession() 并重新走游客首访流程 */
+export function deleteAccount(): Promise<{ deleted: true }> {
+  return apiFetch<{ deleted: true }>('/auth/account', { method: 'DELETE' });
+}
+
 // ---- 手动注册 / 登录（登录注册页用；成功后覆盖本地会话，游客战绩不合并，首期接受） ----
 
 export function loginWithCredentials(username: string, password: string): Promise<AuthSession> {

@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@/app/useAuth';
+import { clearSession, deleteAccount } from '@/api/auth';
 
 type Mode = 'login' | 'register';
 
 /** 登录注册页（第六阶段品牌化）：左侧品牌主视觉（≥1024）+ 右侧表单卡片。
- *  登录 / 注册 / 游客身份逻辑原样保留，装饰不参与表单交互。 */
+ *  登录 / 注册 / 游客身份逻辑原样保留，装饰不参与表单交互。
+ *  注销入口（二期 P1，D2 决策：本期加）：仅游客态显示，内联二次确认，
+ *  注销后清本地凭据并走游客首访流程重新注册。 */
 export function LoginPage() {
-  const { status, player, isGuest, login, register } = useAuth();
+  const { status, player, isGuest, login, register, retryBoot } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>('login');
   const [username, setUsername] = useState('');
@@ -15,6 +18,9 @@ export function LoginPage() {
   const [nickname, setNickname] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  /** 注销二次确认（内联，不用原生 confirm） */
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +34,22 @@ export function LoginPage() {
         setError(err instanceof Error ? err.message : '操作失败，请重试');
       })
       .finally(() => setSubmitting(false));
+  };
+
+  const handleDelete = () => {
+    setError(null);
+    setDeleting(true);
+    deleteAccount()
+      .then(() => {
+        // 清本地凭据 → 走游客首访流程自动注册新游客（软重置，不整页刷新）
+        clearSession();
+        retryBoot();
+        setConfirmingDelete(false);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : '注销失败，请稍后重试');
+      })
+      .finally(() => setDeleting(false));
   };
 
   return (
@@ -65,9 +87,45 @@ export function LoginPage() {
         </div>
 
         {isGuest && player && (
-          <p className="rounded-lg border border-tech-cyan/25 bg-panel-2 px-4 py-2 text-sm text-text-sub">
-            当前为游客身份（{player.nickname}）。绑定正式账号后，游客战绩不会合并到新账号（首期约定）。
-          </p>
+          <div
+            className="flex flex-col gap-2 rounded-lg border border-tech-cyan/25 bg-panel-2 px-4 py-2 text-sm text-text-sub"
+            data-testid="guest-hint"
+          >
+            <span>当前为游客身份（{player.nickname}）。绑定正式账号后，游客战绩不会合并到新账号（首期约定）。</span>
+            {/* 注销入口（二期 P1，D2 决策）：匿名化本人账号，对局/战绩保留归「已注销用户」 */}
+            {confirmingDelete ? (
+              <div className="flex flex-col gap-2 rounded-lg border border-status-danger/40 bg-status-danger/10 px-3 py-2">
+                <span className="text-status-danger">
+                  确认注销账号 {player.username}？该操作不可恢复：昵称将变为「已注销用户」，
+                  历史战绩保留但不再关联任何可登录账号。
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="rounded-lg border border-status-danger/50 bg-status-danger/15 px-3 py-1 text-xs font-semibold text-status-danger transition-colors hover:bg-status-danger/25 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {deleting ? '注销中…' : '确认注销'}
+                  </button>
+                  <button
+                    onClick={() => setConfirmingDelete(false)}
+                    disabled={deleting}
+                    className="rounded-lg border border-white/10 px-3 py-1 text-xs text-text-sub transition-colors hover:bg-panel-2 disabled:opacity-50"
+                  >
+                    取消
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setConfirmingDelete(true)}
+                className="self-start text-xs text-text-sub/70 underline hover:text-status-danger"
+                data-testid="delete-account-entry"
+              >
+                注销此游客账号
+              </button>
+            )}
+          </div>
         )}
         {status === 'needs-login' && (
           <p className="rounded-lg border border-status-warning/40 bg-status-warning/10 px-4 py-2 text-sm text-status-warning">
