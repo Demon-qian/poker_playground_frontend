@@ -8,7 +8,8 @@
 /* ============================================================
    Poker Playground 2.0 — 全局设计系统（第六阶段第一轮）
    语义 token：Tailwind v4 @theme 生成 utilities（bg-panel / text-tech-cyan 等），
-   页面按语义引用，不再散写 emerald 硬编码；70% 背景 / 20% 面板 / 8% 科技色 / 2% 强调。
+   页面按语义引用；游戏专属主题色同样收敛为 token（game-bj-accent / game-rf-accent），
+   页面不散写调色板硬编码；70% 背景 / 20% 面板 / 8% 科技色 / 2% 强调。
    ============================================================ */
 @theme {
   /* ---- 颜色 ---- */
@@ -23,6 +24,9 @@
   --color-status-danger: #ef4444;
   --color-text-main: #f1f5f9;
   --color-text-sub: #94a3b8;
+  /* ---- 游戏专属主题色（新增游戏时在此追加，页面不散写硬编码）---- */
+  --color-game-bj-accent: #34d399; /* 21 点：翡翠绿 */
+  --color-game-rf-accent: #fb923c; /* 跑得快：橙红 */
 
   /* ---- 字体（完整回退链，不引入 CDN 渲染阻塞字体）---- */
   --font-sans:
@@ -53,11 +57,10 @@ body {
   color: var(--color-text-main);
 }
 
-/* 键盘可达性：统一 focus-visible 焦点环（2026-11-30 整改） */
+/* 键盘可达性：统一 focus-visible 焦点环（只加轮廓，不改变元素形状） */
 :focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-tech-cyan) 70%, transparent);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* 发牌入场动画（轻量 CSS keyframes，不引入动画库）：

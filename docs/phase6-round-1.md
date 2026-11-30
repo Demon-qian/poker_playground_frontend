@@ -3,6 +3,18 @@
 > 范围：计划收口 + 全局设计系统 + 全局壳 + 大厅三栏。**未进入第二、三轮**（牌桌 / 登录 / 历史页视觉未动）。
 > 停在暂停点：等待用户确认首页视觉方向后再继续第二轮。
 
+## 第一轮收尾整改（2026-11-30，评审 5 条全部落地）
+
+| 评审项 | 处理 |
+|---|---|
+| 登录入口回归（最高优先级） | Shell 用户区：player 存在时昵称为**可点击链接进入 /login**（title 提示绑定账号 / 账号管理）+ 头像；无 player 时状态文案 + 登录按钮。本文档原「登录 / 游客入口 ✅」描述已与本实现对齐 |
+| 首页数据身份串台 | `useRecentRecords` / `usePlayerStats` 接入 `playerId` 参数（effect 依赖），id 变化中止旧请求、清空旧数据、重新拉取 |
+| 加载 / 失败 / 空态三态 | hooks 返回 `DataState`（pending / failed / loaded），`DataGate` 统一渲染：pending「加载中…」、失败「加载失败」+ 重试按钮、成功且空才显示「暂无…」——不再静默吞异常 |
+| 主题 token 收口 | 新增 `--color-game-bj-accent` / `--color-game-rf-accent`（游戏专属主题色也收敛为 token），`GAME_CARDS` 与卡片渲染全部引用语义 token；胜率进度条改用新增数值字段 `winRatePercent`（不再 `parseFloat(winRateText)`） |
+| 细节 | `:focus-visible` 去掉 `border-radius: 4px`（不改变聚焦元素形状）；顶条身份去重：昵称（主展示，可点击）+ 头像（辅助），「游客」徽章移除 |
+
+新增用例：`src/app/router.test.tsx` 3 例（登录入口可达 / booting 登录链接 / 导航无伪造占位项）、`src/pages/LobbyPage.data.test.tsx` 3 例（身份切换重拉不残留 / pending 不出现空态 / 失败重试恢复）。基线 90 例不降级，全量 **96 例 / 16 文件全绿**。
+
 ## 首页截图（1440×900）
 
 - `frontend/docs/phase6-round1-lobby-1440x900.png`

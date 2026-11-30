@@ -32,8 +32,8 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
   ].join(' ');
 }
 
-/** 侧边导航（≥1024 常驻）+ 顶条（用户区 / 窄屏水平链接） */
-function Shell({ children }: { children: ReactNode }) {
+/** 全局壳（导出供测试：登录入口可达性等）——侧边导航（≥1024 常驻）+ 顶条（用户区 / 窄屏水平链接） */
+export function Shell({ children }: { children: ReactNode }) {
   const { status, player, isGuest } = useAuth();
   const label = player?.nickname ?? STATUS_LABEL[status] ?? '未登录';
 
@@ -80,30 +80,34 @@ function Shell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </div>
-          {/* 用户区 */}
+          {/* 用户区：主展示 = 昵称（游客可点击进入绑定账号页），辅助标识 = 头像（2026-11-30 整改去重） */}
           <div className="ml-auto flex items-center gap-2.5">
-            <span className="text-sm text-emerald-300 md:text-text-main">
-              {label}
-              {isGuest && player && (
-                <span className="ml-1.5 rounded-full bg-panel-2 px-2 py-0.5 text-xs text-text-sub">
-                  游客
-                </span>
-              )}
-            </span>
             {player ? (
-              <span
-                aria-hidden="true"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-panel-2 text-sm font-bold text-tech-cyan"
-              >
-                {player.nickname.slice(0, 1)}
-              </span>
+              <>
+                <Link
+                  to="/login"
+                  title={isGuest ? '绑定正式账号' : '账号管理'}
+                  className="text-sm text-text-main transition-colors hover:text-tech-cyan"
+                >
+                  {label}
+                </Link>
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-panel-2 text-sm font-bold text-tech-cyan"
+                >
+                  {player.nickname.slice(0, 1)}
+                </span>
+              </>
             ) : (
-              <Link
-                to="/login"
-                className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-sub hover:bg-panel-2 hover:text-text-main"
-              >
-                登录
-              </Link>
+              <>
+                <span className="text-sm text-text-sub">{label}</span>
+                <Link
+                  to="/login"
+                  className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-sub hover:bg-panel-2 hover:text-text-main"
+                >
+                  登录
+                </Link>
+              </>
             )}
           </div>
         </header>

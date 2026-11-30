@@ -24,6 +24,8 @@ export interface PlayerStatsView {
   drawCount: number;
   /** 百分比文本（如「33.3%」），0 局为「—」 */
   winRateText: string;
+  /** 进度条等数值场景使用（0~100，1 位小数）；0 局为 null（2026-11-30 整改：不再 parseFloat 文本） */
+  winRatePercent: number | null;
 }
 
 export function toPlayerStatsView(dto: PlayerStatsDto): PlayerStatsView {
@@ -36,6 +38,7 @@ export function toPlayerStatsView(dto: PlayerStatsDto): PlayerStatsView {
     loseCount: dto.lose_count,
     drawCount: dto.draw_count,
     winRateText: dto.total_games === 0 ? '—' : `${(dto.win_rate * 100).toFixed(1)}%`,
+    winRatePercent: dto.total_games === 0 ? null : Number((dto.win_rate * 100).toFixed(1)),
   };
 }
 

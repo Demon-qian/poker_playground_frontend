@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { getHealth } from '@/api/health';
 import { useAuth } from '@/app/useAuth';
@@ -29,25 +30,25 @@ function ResultBadge({ result }: { result: string }) {
   );
 }
 
-/** 游戏主题卡片：两款现有游戏（21 点 / 跑得快）——新增游戏时在此追加一张主题卡 */
+/** 游戏主题卡片：两款现有游戏（21 点 / 跑得快）——主题色全部引用语义 token，新增游戏时在此追加一张主题卡 */
 const GAME_CARDS = [
   {
     to: '/blackjack',
     title: '21 点',
     tagline: '庄家对决 · 尽量接近 21 点而不爆牌',
     cta: '立即开始',
-    panelClass: 'border-emerald-500/40 bg-gradient-to-br from-table-green to-panel',
-    accentClass: 'text-tech-cyan',
-    ctaClass: 'bg-emerald-600/80 text-white hover:bg-emerald-500',
+    panelClass: 'border-game-bj-accent/40 bg-gradient-to-br from-table-green to-panel',
+    accentClass: 'text-game-bj-accent',
+    ctaClass: 'bg-game-bj-accent/90 text-arena-bg hover:bg-game-bj-accent',
   },
   {
     to: '/running-fast',
     title: '跑得快',
     tagline: '闪电快局 · 三人竞速率先出完',
     cta: '快速开始',
-    panelClass: 'border-orange-500/40 bg-gradient-to-br from-orange-950/80 to-panel',
-    accentClass: 'text-status-warning',
-    ctaClass: 'bg-orange-600/80 text-white hover:bg-orange-500',
+    panelClass: 'border-game-rf-accent/40 bg-gradient-to-br from-game-rf-accent/10 to-panel',
+    accentClass: 'text-game-rf-accent',
+    ctaClass: 'bg-game-rf-accent/90 text-arena-bg hover:bg-game-rf-accent',
   },
 ] as const;
 
@@ -68,48 +69,105 @@ function useHealth(): HealthState {
   return health;
 }
 
-/** 最近对局（真实接口 limit 5，空态提示；加载失败静默为空态不打扰大厅主流程） */
-function useRecentRecords(): GameRecordView[] {
-  const [records, setRecords] = useState<GameRecordView[]>([]);
+/**
+ * 数据区块三态（2026-11-30 整改）：pending（null）/ failed / loaded（数组，空数组才是真空态）。
+ * effect 依赖 playerId：身份切换时中止旧请求、清空旧数据、重新拉取，防止串台。
+ * 失败不静默吞掉：展示「加载失败」+ 重试按钮（attempt 代次驱动重拉）。
+ */
+type DataState<T> = { status: 'pending' } | { status: 'failed' } | { status: 'loaded'; data: T };
+
+function useRecentRecords(playerId: number | undefined): {
+  state: DataState<GameRecordView[]>;
+  reload: () => void;
+} {
+  const [state, setState] = useState<DataState<GameRecordView[]>>({ status: 'pending' });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    setState({ status: 'pending' });
     listGameRecords({ limit: 5 }, { signal: controller.signal })
       .then((page) => {
         if (controller.signal.aborted) return;
-        setRecords(page.items.map(toGameRecordView));
+        setState({ status: 'loaded', data: page.items.map(toGameRecordView) });
       })
-      .catch(() => {
-        /* 静默：大厅非数据页，失败按空态处理 */
+      .catch((e: unknown) => {
+        if (controller.signal.aborted) return;
+        if (e instanceof Error && e.name === 'AbortError') return;
+        setState({ status: 'failed' });
       });
     return () => controller.abort();
-  }, []);
-  return records;
+  }, [playerId, attempt]);
+  return { state, reload: () => setAttempt((a) => a + 1) };
 }
 
-/** 分游戏胜率（真实接口） */
-function usePlayerStats(): PlayerStatsView[] {
-  const [stats, setStats] = useState<PlayerStatsView[]>([]);
+/** 分游戏胜率（真实接口；三态与身份切换语义同上） */
+function usePlayerStats(playerId: number | undefined): {
+  state: DataState<PlayerStatsView[]>;
+  reload: () => void;
+} {
+  const [state, setState] = useState<DataState<PlayerStatsView[]>>({ status: 'pending' });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    setState({ status: 'pending' });
     listPlayerStats({}, { signal: controller.signal })
       .then((dtos) => {
         if (controller.signal.aborted) return;
-        setStats(dtos.map(toPlayerStatsView));
+        setState({ status: 'loaded', data: dtos.map(toPlayerStatsView) });
       })
-      .catch(() => {
-        /* 静默：同上 */
+      .catch((e: unknown) => {
+        if (controller.signal.aborted) return;
+        if (e instanceof Error && e.name === 'AbortError') return;
+        setState({ status: 'failed' });
       });
     return () => controller.abort();
-  }, []);
-  return stats;
+  }, [playerId, attempt]);
+  return { state, reload: () => setAttempt((a) => a + 1) };
+}
+
+/** 数据区块通用渲染：pending / failed（含重试）/ 真空态 / 内容 */
+function DataGate<T extends readonly unknown[]>({
+  state,
+  onReload,
+  pendingText,
+  emptyText,
+  children,
+}: {
+  state: DataState<T>;
+  onReload: () => void;
+  pendingText: string;
+  emptyText: string;
+  children: (data: T) => ReactNode;
+}) {
+  if (state.status === 'pending') {
+    return <p className="py-3 text-sm text-emerald-400/70">{pendingText}</p>;
+  }
+  if (state.status === 'failed') {
+    return (
+      <div className="flex items-center justify-between gap-3 py-2">
+        <p className="text-sm text-status-danger">加载失败</p>
+        <button
+          onClick={onReload}
+          className="rounded-lg border border-white/10 px-3 py-1 text-xs text-text-sub transition-colors hover:bg-panel-2 hover:text-text-main"
+        >
+          重试
+        </button>
+      </div>
+    );
+  }
+  if (state.data.length === 0) {
+    return <p className="py-3 text-sm text-emerald-400/70">{emptyText}</p>;
+  }
+  return <>{children(state.data)}</>;
 }
 
 /** 游戏大厅（决策 2：首访自动获得游客身份，无需手动登录即可开局） */
 export function LobbyPage() {
   const { status, player, isGuest, retryBoot } = useAuth();
   const health = useHealth();
-  const recentRecords = useRecentRecords();
-  const stats = usePlayerStats();
+  const playerId = player?.id;
+  const recent = useRecentRecords(playerId);
+  const statList = usePlayerStats(playerId);
 
   return (
     <div className="flex min-h-full flex-col">
@@ -195,28 +253,34 @@ export function LobbyPage() {
               ))}
             </div>
 
-            {/* 最近游戏记录（真实数据，空态提示） */}
+            {/* 最近游戏记录（真实数据，三态：pending / failed+重试 / 空态 / 列表） */}
             <section className="rounded-card border border-white/5 bg-panel p-4">
               <h2 className="mb-3 text-sm font-semibold text-text-sub">最近游戏记录</h2>
-              {recentRecords.length === 0 ? (
-                <p className="py-3 text-sm text-emerald-400/70">
-                  暂无对局记录，选一款游戏开始你的第一局吧
-                </p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-white/5">
-                  {recentRecords.map((record) => (
-                    <li key={record.id} className="flex items-center justify-between gap-3 py-2.5">
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium text-text-main">
-                          {record.gameLabel}
-                        </span>
-                        <ResultBadge result={record.resultKind} />
-                      </div>
-                      <span className="text-xs text-text-sub">{record.startedAtText}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <DataGate
+                state={recent.state}
+                onReload={recent.reload}
+                pendingText="记录加载中…"
+                emptyText="暂无对局记录，选一款游戏开始你的第一局吧"
+              >
+                {(records) => (
+                  <ul className="flex flex-col divide-y divide-white/5">
+                    {records.map((record) => (
+                      <li
+                        key={record.id}
+                        className="flex items-center justify-between gap-3 py-2.5"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-medium text-text-main">
+                            {record.gameLabel}
+                          </span>
+                          <ResultBadge result={record.resultKind} />
+                        </div>
+                        <span className="text-xs text-text-sub">{record.startedAtText}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </DataGate>
             </section>
 
             {/* 后端连接状态（真实接口，保留语义） */}
@@ -249,30 +313,37 @@ export function LobbyPage() {
 
             <section className="rounded-card border border-white/5 bg-panel p-4">
               <h2 className="mb-3 text-sm font-semibold text-text-sub">胜率一览</h2>
-              {stats.length === 0 ? (
-                <p className="py-2 text-sm text-emerald-400/70">暂无对局数据</p>
-              ) : (
-                <ul className="flex flex-col gap-3">
-                  {stats.map((stat) => (
-                    <li key={stat.gameType} className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-text-main">{stat.gameLabel}</span>
-                        <span className="font-bold text-tech-cyan">{stat.winRateText}</span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-tech-cyan to-tech-purple"
-                          style={{ width: `${Math.round(stat.winRateText === '—' ? 0 : parseFloat(stat.winRateText))}%` }}
-                        />
-                      </div>
-                      <span className="text-xs text-text-sub">
-                        {stat.totalGames} 局 · 胜 {stat.winCount} · 负 {stat.loseCount}
-                        {stat.drawCount > 0 && ` · 平 ${stat.drawCount}`}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <DataGate
+                state={statList.state}
+                onReload={statList.reload}
+                pendingText="统计加载中…"
+                emptyText="暂无对局数据"
+              >
+                {(stats) => (
+                  <ul className="flex flex-col gap-3">
+                    {stats.map((stat) => (
+                      <li key={stat.gameType} className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-text-main">{stat.gameLabel}</span>
+                          <span className="font-bold text-tech-cyan">{stat.winRateText}</span>
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-tech-cyan to-tech-purple"
+                            style={{
+                              width: `${stat.winRatePercent ?? 0}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="text-xs text-text-sub">
+                          {stat.totalGames} 局 · 胜 {stat.winCount} · 负 {stat.loseCount}
+                          {stat.drawCount > 0 && ` · 平 ${stat.drawCount}`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </DataGate>
             </section>
           </aside>
         </div>
