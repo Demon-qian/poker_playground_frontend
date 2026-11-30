@@ -123,9 +123,11 @@ describe('BlackjackPage（21 点关键流程组件测试）', () => {
     expect(screen.queryByRole('img', { name: '暗牌' })).toBeNull();
     expect(screen.getByRole('img', { name: '方块9' })).toBeTruthy();
     expect(screen.getByRole('img', { name: '梅花Q' })).toBeTruthy();
-    // 再来一局：回到 idle，重新出现「开始对局」
+    // 再来一局（2026-11-30 与跑得快统一）：reset + start 直接开新局（按钮文案/testid 不变）
     fireEvent.click(screen.getByRole('button', { name: '再来一局' }));
-    expect(screen.getByRole('button', { name: '开始对局' })).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '要牌' })).toBeTruthy();
+    });
     expect(screen.queryByTestId('blackjack-result')).toBeNull();
   });
 

@@ -84,10 +84,12 @@ function RunningFastGamePanel({ nickname }: { nickname: string }) {
           />
           <TableArea table={state.table} freeTurn={state.freeTurn} />
 
-          {/* 玩家座位条：头像 + 昵称 + 回合状态 */}
+          {/* 玩家座位条：头像 + 昵称 + 回合状态（player_turn 静态高亮，不用脉冲避免与「最新出牌」误读） */}
           <div
             className={`hud-panel flex items-center gap-3 rounded-card px-4 py-3 ${
-              state.status === 'player_turn' ? 'animate-seat-pulse border-tech-cyan/40' : ''
+              state.status === 'player_turn'
+                ? 'border-tech-cyan/40 bg-panel-2/60'
+                : ''
             }`}
           >
             <span

@@ -78,7 +78,14 @@ function BlackjackGamePanel({ nickname }: { nickname: string }) {
           {state.status === 'player_turn' ? (
             <ActionBar busy={busy} onHit={() => void act('hit')} onStand={() => void act('stand')} />
           ) : state.result ? (
-            <ResultBanner result={state.result} onRestart={reset} />
+            <ResultBanner
+              result={state.result}
+              onRestart={() => {
+                // 与跑得快页面统一（2026-11-30 整改）：reset + start 直接开新局
+                reset();
+                void start();
+              }}
+            />
           ) : (
             /* 终局脏 DTO 兜底（2026-11-29 整改）：finished 但 result 缺失时
                给出唯一出口，页面不再「既无操作栏也无结算横幅」卡死 */

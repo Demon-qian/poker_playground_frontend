@@ -208,4 +208,18 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
     // 真实映射：kindLabel 由映射层给出（single → 单张）
     expect(table.textContent).toContain('你 出的 单张');
   });
+
+  it('桌面 seat 指向 bot-1：仅电脑 1 座位显示「最新出牌」，电脑 2 与玩家座位不显示（2026-11-30 整改）', async () => {
+    vi.mocked(startRunningFastSession).mockResolvedValue(pressedState('s-1'));
+    renderPage();
+    await startToPlaying();
+    // pressedState 的 table.seat = 'bot-1'：唯一高亮徽章落在电脑 1
+    const badges = screen.getAllByText('最新出牌');
+    expect(badges).toHaveLength(1);
+    // 玩家座位条不显示该徽章（其状态文案为回合提示）
+    expect(screen.queryByTestId('free-turn-hint')).toBeNull();
+    const seats = screen.getByTestId('bot-seats');
+    expect(seats.textContent).toContain('电脑 1');
+    expect(seats.textContent).toContain('最新出牌');
+  });
 });

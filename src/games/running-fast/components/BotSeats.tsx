@@ -27,7 +27,7 @@ export function BotSeats({
             key={bot.botId}
             className={`flex flex-col gap-2 rounded-card border p-3 transition-colors ${
               active
-                ? 'animate-seat-pulse border-tech-cyan/50 bg-panel-2'
+                ? 'border-tech-cyan/50 bg-panel-2'
                 : 'border-white/5 bg-panel'
             }`}
           >
