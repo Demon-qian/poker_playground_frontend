@@ -1,4 +1,5 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router';
 import { useAuth } from './useAuth';
 import { BlackjackPage } from '@/pages/BlackjackPage';
 import { HistoryPage } from '@/pages/HistoryPage';
@@ -14,33 +15,102 @@ const STATUS_LABEL: Record<string, string> = {
   error: '连接失败',
 };
 
-/** 顶部导航：登录态展示，登录/注册详情在 /login 页 */
-function Nav() {
-  const { status, player } = useAuth();
+/** 侧边导航项（只收录真实存在的页面——排行榜 / 设置等无后端无页面，不渲染） */
+const NAV_ITEMS = [
+  { to: '/', label: '首页', end: true },
+  { to: '/blackjack', label: '21 点' },
+  { to: '/running-fast', label: '跑得快' },
+  { to: '/history', label: '历史战绩' },
+] as const;
+
+function navLinkClass({ isActive }: { isActive: boolean }): string {
+  return [
+    'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+    isActive
+      ? 'bg-panel-2 text-tech-cyan'
+      : 'text-text-sub hover:bg-panel-2 hover:text-text-main',
+  ].join(' ');
+}
+
+/** 侧边导航（≥1024 常驻）+ 顶条（用户区 / 窄屏水平链接） */
+function Shell({ children }: { children: ReactNode }) {
+  const { status, player, isGuest } = useAuth();
   const label = player?.nickname ?? STATUS_LABEL[status] ?? '未登录';
+
   return (
-    <nav className="flex items-center justify-between border-b border-emerald-800 bg-emerald-950 px-6 py-3">
-      <Link to="/" className="font-bold text-emerald-100">
-        Poker Playground
-      </Link>
-      <div className="flex items-center gap-4 text-sm">
-        <Link to="/blackjack" className="text-emerald-300 hover:text-emerald-100">
-          21 点
-        </Link>
-        <Link to="/running-fast" className="text-emerald-300 hover:text-emerald-100">
-          跑得快
-        </Link>
-        <Link to="/history" className="text-emerald-300 hover:text-emerald-100">
-          战绩
-        </Link>
+    <div className="flex min-h-svh bg-arena-bg text-text-main">
+      {/* 侧边导航：≥1024 显示；品牌 + 真实页面导航 */}
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-white/5 bg-panel md:flex">
         <Link
-          to="/login"
-          className="rounded-lg border border-emerald-700 px-3 py-1 text-emerald-200 hover:bg-emerald-900"
+          to="/"
+          className="flex flex-col gap-0.5 border-b border-white/5 px-5 py-5 hover:opacity-90"
         >
-          {label}
+          <span className="font-display text-base font-bold tracking-wide text-tech-cyan">
+            POKER PLAYGROUND
+          </span>
+          <span className="text-xs text-text-sub">未来科技棋牌竞技平台</span>
         </Link>
+        <nav className="flex flex-col gap-1 p-3">
+          {NAV_ITEMS.map(({ to, label: itemLabel, ...rest }) => (
+            <NavLink key={to} to={to} className={navLinkClass} {...rest}>
+              {itemLabel}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="mt-auto px-5 pb-5 text-xs text-text-sub/60">
+          Poker Playground 2.0
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* 顶条：窄屏水平导航（<1024）+ 右侧用户区 */}
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-panel px-4 py-2.5 md:px-6">
+          {/* 窄屏品牌 + 水平导航（侧栏隐藏时显示） */}
+          <div className="flex items-center gap-3 md:hidden">
+            <Link to="/" className="font-display text-sm font-bold text-tech-cyan">
+              POKER PLAYGROUND
+            </Link>
+            {NAV_ITEMS.map(({ to, label: itemLabel }) => (
+              <Link
+                key={to}
+                to={to}
+                className="text-xs text-text-sub hover:text-text-main"
+              >
+                {itemLabel}
+              </Link>
+            ))}
+          </div>
+          {/* 用户区 */}
+          <div className="ml-auto flex items-center gap-2.5">
+            <span className="text-sm text-emerald-300 md:text-text-main">
+              {label}
+              {isGuest && player && (
+                <span className="ml-1.5 rounded-full bg-panel-2 px-2 py-0.5 text-xs text-text-sub">
+                  游客
+                </span>
+              )}
+            </span>
+            {player ? (
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-panel-2 text-sm font-bold text-tech-cyan"
+              >
+                {player.nickname.slice(0, 1)}
+              </span>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-sub hover:bg-panel-2 hover:text-text-main"
+              >
+                登录
+              </Link>
+            )}
+          </div>
+        </header>
+
+        <main className="flex-1">{children}</main>
       </div>
-    </nav>
+    </div>
   );
 }
 
@@ -48,19 +118,16 @@ function Nav() {
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <div className="flex min-h-svh flex-col bg-emerald-950 text-emerald-50">
-        <Nav />
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<LobbyPage />} />
-            <Route path="/blackjack" element={<BlackjackPage />} />
-            <Route path="/running-fast" element={<RunningFastPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="*" element={<LobbyPage />} />
-          </Routes>
-        </main>
-      </div>
+      <Shell>
+        <Routes>
+          <Route path="/" element={<LobbyPage />} />
+          <Route path="/blackjack" element={<BlackjackPage />} />
+          <Route path="/running-fast" element={<RunningFastPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<LobbyPage />} />
+        </Routes>
+      </Shell>
     </BrowserRouter>
   );
 }

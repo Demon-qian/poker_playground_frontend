@@ -1,6 +1,66 @@
 @import "tailwindcss";
 
-/* 发牌入场动画（轻量 CSS transition/keyframes，不引入动画库）：
+/* 自定义断点：≥1440 三栏（含右栏），1280–1439 收右栏（规格） */
+@theme {
+  --breakpoint-3xl: 1440px;
+}
+
+/* ============================================================
+   Poker Playground 2.0 — 全局设计系统（第六阶段第一轮）
+   语义 token：Tailwind v4 @theme 生成 utilities（bg-panel / text-tech-cyan 等），
+   页面按语义引用，不再散写 emerald 硬编码；70% 背景 / 20% 面板 / 8% 科技色 / 2% 强调。
+   ============================================================ */
+@theme {
+  /* ---- 颜色 ---- */
+  --color-arena-bg: #080d19; /* 全局背景 */
+  --color-panel: #111b2b; /* 主面板 */
+  --color-panel-2: #17243a; /* 次级面板 */
+  --color-table-green: #064e3b; /* 棋牌桌面绿 */
+  --color-tech-cyan: #00e5ff; /* 主科技青 */
+  --color-tech-purple: #8b5cf6; /* 辅助科技紫 */
+  --color-status-success: #20e3a2;
+  --color-status-warning: #ffb84d;
+  --color-status-danger: #ef4444;
+  --color-text-main: #f1f5f9;
+  --color-text-sub: #94a3b8;
+
+  /* ---- 字体（完整回退链，不引入 CDN 渲染阻塞字体）---- */
+  --font-sans:
+    "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display:
+    "Orbitron", "Rajdhani", "HarmonyOS Sans SC", "Source Han Sans SC",
+    system-ui, sans-serif;
+
+  /* ---- 圆角 ---- */
+  --radius-panel: 0.75rem;
+  --radius-card: 1rem;
+
+  /* ---- 动效时长 ---- */
+  --animate-duration-fast: 150ms;
+  --animate-duration-base: 250ms;
+  --animate-duration-slow: 400ms;
+}
+
+/* 字体回退链应用到根（Tailwind v4 会把 --font-sans 注入 font-sans utility） */
+:root {
+  font-family: var(--font-sans);
+}
+
+/* 基础底色：全站统一深色科技底 */
+body {
+  background-color: var(--color-arena-bg);
+  color: var(--color-text-main);
+}
+
+/* 键盘可达性：统一 focus-visible 焦点环（2026-11-30 整改） */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-tech-cyan) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 发牌入场动画（轻量 CSS keyframes，不引入动画库）：
    由 HandArea 给每张新牌挂 animate-card-deal，key 变化时重新触发 */
 @keyframes card-deal {
   from {
@@ -17,9 +77,28 @@
   animation: card-deal 0.28s ease-out both;
 }
 
-/* 动效降级（2026-11-29 整改）：偏好减少动效的用户直接呈现终态牌面 */
+/* 动效降级：偏好减少动效时全局关闭过渡与动画（2026-11-29 整改延续） */
 @media (prefers-reduced-motion: reduce) {
-  .animate-card-deal {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
+}
+
+/* 轻量科技网格背景（大厅 Banner 等 HUD 区域用，低透明度不遮文字） */
+.arena-grid-bg {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--color-tech-cyan) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-tech-cyan) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
 }
