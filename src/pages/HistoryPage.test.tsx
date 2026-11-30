@@ -98,7 +98,8 @@ describe('HistoryPage（历史与统计关键流程组件测试）', () => {
     await waitFor(() => {
       expect(screen.getAllByTestId('history-list').length).toBeGreaterThan(0);
     });
-    expect(screen.getAllByTestId(/^result-badge-/)[0].textContent).toBe('胜利');
+    // 徽标含符号前缀（2026-11-30 非颜色区分整改）：textContent = ✓胜利
+    expect(screen.getAllByTestId(/^result-badge-/)[0].textContent).toBe('✓胜利');
   });
 
   it('统计加载失败：错误条 + 重试按钮，重试成功后卡片出现', async () => {
