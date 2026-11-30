@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/http';
@@ -159,5 +159,52 @@ describe('HistoryPage（历史与统计关键流程组件测试）', () => {
       { gameType: undefined, beforeId: 2, limit: 20 },
       expect.anything(),
     );
+  });
+
+  it('走势结果条：12 条记录只渲染 10 个结果块，每块有可读 aria-label（2026-11-30 收尾整改）', async () => {
+    vi.mocked(listPlayerStats).mockResolvedValue([]);
+    vi.mocked(listGameRecords).mockResolvedValue({
+      items: Array.from({ length: 12 }, (_, i) => dto(i + 1, i % 3 === 0 ? 'lose' : 'win')),
+      next_cursor: null,
+    });
+    renderPage();
+    const trend = await screen.findByTestId('history-trend');
+    // 收口约束：只渲染最近 10 局
+    const blocks = within(trend).getAllByRole('img');
+    expect(blocks).toHaveLength(10);
+    // 每块可读：aria-label = 「游戏名 结果」（不依赖颜色/符号单一通道）
+    for (const block of blocks) {
+      expect(block.getAttribute('aria-label')).toMatch(/^21 点 (胜利|失败)$/);
+    }
+    // 第 11 条不进结果条（但仍在列表中，列表徽标共 12 个）
+    expect(screen.getAllByTestId(/^result-badge-/)).toHaveLength(12);
+  });
+
+  it('统计进度条 width 与 winRatePercent 一致；0 局占位为 0%（2026-11-30 收尾整改）', async () => {
+    vi.mocked(listPlayerStats).mockResolvedValue([
+      {
+        game_type: 'blackjack',
+        total_games: 24,
+        win_count: 9,
+        lose_count: 14,
+        draw_count: 1,
+        win_rate: 0.375,
+      },
+      {
+        game_type: 'running-fast',
+        total_games: 0,
+        win_count: 0,
+        lose_count: 0,
+        draw_count: 0,
+        win_rate: 0,
+      },
+    ]);
+    vi.mocked(listGameRecords).mockResolvedValue(page([], null));
+    renderPage();
+    const cards = await screen.findByTestId('stats-cards');
+    const bars = cards.querySelectorAll('div[style*="width"]');
+    expect(bars).toHaveLength(2);
+    expect(bars[0].getAttribute('style')).toContain('37.5%');
+    expect(bars[1].getAttribute('style')).toContain('0%');
   });
 });

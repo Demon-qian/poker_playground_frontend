@@ -184,4 +184,4 @@ PC 三栏布局：
 ## 风险与依赖
 
 - 依赖新增：Framer Motion / Lucide Icons 按需评估，其余零新增
-- 测试影响：视觉类断言需同步修改（预计涉及 BlackjackPage / RunningFastPage / LobbyPage / HistoryPage 测试的呈现断言）
+- 测试影响：视觉类断言同步修改——实际结果（三轮累计）：仅 HistoryPage 徽标符号化一处（`胜利` → `✓胜利`）+ BlackjackPage「再来一局」流转断言一处（第二轮行为统一，见 phase6-round-2.md 明示偏离）；其余测试断言零修改

@@ -100,7 +100,9 @@ function StatsCards() {
             </span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
+            {/* 纯装饰进度条：胜率语义由文字承载（2026-11-30 收尾整改 aria-hidden） */}
             <div
+              aria-hidden="true"
               className="h-full rounded-full bg-gradient-to-r from-tech-cyan to-tech-purple"
               style={{ width: `${stat.winRatePercent ?? 0}%` }}
             />
@@ -130,10 +132,12 @@ function HistoryPanel() {
             {items.slice(0, 10).map((record) => (
               <span
                 key={record.id}
+                role="img"
+                aria-label={`${record.gameLabel} ${record.resultLabel}`}
                 title={`${record.gameLabel} · ${record.resultLabel}`}
                 className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold ${RESULT_TONE[record.resultKind]}`}
               >
-                {RESULT_SYMBOL[record.resultKind]}
+                <span aria-hidden="true">{RESULT_SYMBOL[record.resultKind]}</span>
               </span>
             ))}
           </div>
