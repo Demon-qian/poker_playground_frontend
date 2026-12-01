@@ -6,7 +6,18 @@ import { apiFetch } from './http';
 import type { PlayingCardModel } from '@/components/cards/types';
 
 /** 首期牌型（rules.md 2026-11-19 定稿）：单张 / 对子 / 三张 / 顺子 / 炸弹 */
-export type RunningFastComboKind = 'single' | 'pair' | 'triple' | 'straight' | 'bomb';
+/** 与后端 ComboKind 同一契约（二期 P3 扩展 5 种，同一提交同步，见 docs/rules.md） */
+export type RunningFastComboKind =
+  | 'single'
+  | 'pair'
+  | 'triple'
+  | 'straight'
+  | 'bomb'
+  | 'trio-single'
+  | 'trio-pair'
+  | 'pair-straight'
+  | 'plane'
+  | 'plane-single';
 
 /** 座位：真人 + 两台电脑；回合顺序 player → bot-1 → bot-2 */
 export type RunningFastSeatId = 'player' | 'bot-1' | 'bot-2';
@@ -36,6 +47,11 @@ const KIND_LABEL: Record<RunningFastComboKind, string> = {
   triple: '三张',
   straight: '顺子',
   bomb: '炸弹',
+  'trio-single': '三带一',
+  'trio-pair': '三带二',
+  'pair-straight': '连对',
+  plane: '飞机',
+  'plane-single': '飞机带单',
 };
 
 /**
