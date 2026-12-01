@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@/app/useAuth';
-import { clearSession, deleteAccount } from '@/api/auth';
+import { clearSession, deleteAccount, invalidateAuthSession } from '@/api/auth';
 
 type Mode = 'login' | 'register';
 
@@ -41,8 +41,10 @@ export function LoginPage() {
     setDeleting(true);
     deleteAccount()
       .then(() => {
-        // 清本地凭据 → 走游客首访流程自动注册新游客（软重置，不整页刷新）
+        // 清本地凭据 + 使 bootstrap 缓存/内存 token 失效（2026-11-30 整改）→
+        // 走游客首访流程自动注册新游客（软重置，不整页刷新）
         clearSession();
+        invalidateAuthSession();
         retryBoot();
         setConfirmingDelete(false);
       })

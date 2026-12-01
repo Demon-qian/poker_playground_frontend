@@ -20,6 +20,8 @@ vi.mock('@/api/auth', () => ({
   loginWithCredentials: vi.fn(),
   registerWithCredentials: vi.fn(),
   deleteAccount: vi.fn(async () => ({ deleted: true })),
+  // 缓存失效函数也要 mock（LoginPage.handleDelete 调用；真实清缓存逻辑由 api/auth.test stub 用例覆盖）
+  invalidateAuthSession: vi.fn(),
 }));
 
 import { bootstrapAuth, clearSession, deleteAccount, loginWithCredentials } from '@/api/auth';
@@ -71,7 +73,15 @@ describe('LoginPage（注销入口，二期 P1）', () => {
   afterEach(cleanup);
 
   beforeEach(() => {
-    vi.mocked(bootstrapAuth).mockResolvedValue(guestSession);
+    // 第一次 bootstrap：旧游客（id 1）；注销后 retryBoot 的第二次 bootstrap：新游客（id 9，
+    // 用户名 guest_ 前缀）——修正「调两次即认为重注册」的弱断言（2026-11-30 收尾整改）
+    vi.mocked(bootstrapAuth)
+      .mockResolvedValueOnce(guestSession)
+      .mockResolvedValueOnce({
+        ...guestSession,
+        accessToken: 'guest-token-2',
+        player: { id: 9, username: 'guest_new1', nickname: '游客2' },
+      });
   });
 
   it('游客态：显示注销入口，二次确认后调用注销并清凭据走游客重注册', async () => {
@@ -90,16 +100,19 @@ describe('LoginPage（注销入口，二期 P1）', () => {
       expect(deleteAccount).toHaveBeenCalledTimes(1);
       expect(clearSession).toHaveBeenCalledTimes(1);
     });
-    // retryBoot → 重新 bootstrap（booting 窗口极短不断言瞬态文案）→ 游客重新就绪
+    // retryBoot → 重新 bootstrap（booting 窗口极短不断言瞬态文案）→ 新游客会话落地
+    // （强断言：guest-hint 展示**新**玩家昵称「游客2」，而非旧会话残留「游客」）
     await waitFor(() => {
       expect(bootstrapAuth).toHaveBeenCalledTimes(2);
-      expect(screen.getByTestId('guest-hint')).toBeTruthy();
+      expect(screen.getByTestId('guest-hint').textContent).toContain('游客2');
     });
     // 确认区收起
     expect(screen.queryByText(/确认注销账号/)).toBeNull();
   });
 
   it('正式账号登录态：不渲染游客注销入口', async () => {
+    // 清掉 describe 级 Once 队列（避免拿到旧游客会话），单独注入正式账号会话
+    vi.mocked(bootstrapAuth).mockReset();
     vi.mocked(bootstrapAuth).mockResolvedValue({
       ...guestSession,
       isGuest: false,

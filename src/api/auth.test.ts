@@ -6,7 +6,7 @@ import {
   resetRecoveryStateForTests,
   setAccessToken,
 } from './http';
-import { bootstrapAuth, loadSession, saveSession } from './auth';
+import { bootstrapAuth, clearSession, deleteAccount, invalidateAuthSession, loadSession, saveSession } from './auth';
 import type { AuthSession } from './auth';
 
 /** 轻量 response 桩：不依赖全局 Response */
@@ -235,5 +235,78 @@ describe('401 恢复链路（api 层收口）', () => {
     // 成功结果被缓存：后续调用不再发请求
     await bootstrapAuth();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** 账号注销链路（二期 P1，2026-11-30 收尾整改） */
+describe('账号注销链路', () => {
+  const authExpired = vi.fn();
+  let offExpired: () => void = () => {};
+
+  function stubFetchForDelete(responses: Array<ReturnType<typeof fakeResponse>>) {
+    const fetchMock = vi.fn().mockImplementation(() => {
+      const response = responses.shift();
+      if (!response) {
+        return Promise.reject(new Error('mock 响应已耗尽：出现了预期外的请求'));
+      }
+      return Promise.resolve(response);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    setAccessToken(null);
+    resetRecoveryStateForTests();
+    authExpired.mockClear();
+    offExpired = onAuthExpired(authExpired);
+  });
+  afterEach(() => {
+    offExpired();
+    vi.unstubAllGlobals();
+  });
+
+  it('deleteAccount 发送 DELETE 且 skipAuthRetry：401 时不触发恢复链路（避免注销新游客）', async () => {
+    presetSession();
+    const fetchMock = stubFetchForDelete([
+      fakeResponse({ statusCode: 401, message: '未登录' }, { ok: false, status: 401 }),
+    ]);
+    const err = await deleteAccount().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(401);
+    // 仅一次请求：401 后无静默重登 / 无游客重注册（否则会用新游客 token 重试 DELETE）
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.method).toBe('DELETE');
+    // 恢复链路未触发
+    expect(authExpired).not.toHaveBeenCalled();
+  });
+
+  it('注销后 invalidateAuthSession：再次 bootstrap 注册新游客（新 player.id）且旧 token 不再注入', async () => {
+    presetSession(); // 旧玩家 id=7 / guest_old / stale-token
+    const fetchMock = stubFetchForDelete([
+      fakeResponse({ deleted: true }), // DELETE /auth/account
+      fakeResponse({
+        access_token: 'guest-new-token',
+        player: { id: 99, username: 'guest_new1', nickname: '游客' },
+      }), // 无凭据 → 注册新游客
+    ]);
+
+    await deleteAccount();
+    clearSession();
+    invalidateAuthSession();
+    const session = await bootstrapAuth();
+
+    // 新 player.id 与新的 guest_ 用户名（不是旧会话缓存）
+    expect(session.player.id).toBe(99);
+    expect(session.player.id).not.toBe(7);
+    expect(session.player.username).toMatch(/^guest_/);
+    // 旧 token 不再注入：注册请求（无凭据）无 Authorization 头
+    const registerCall = fetchMock.mock.calls[1];
+    expect(authHeaderOf(registerCall)).toBeNull();
+    // 新 token 已注入内存并持久化
+    expect(loadSession()?.player.id).toBe(99);
+    expect(loadSession()?.accessToken).toBe('guest-new-token');
   });
 });
