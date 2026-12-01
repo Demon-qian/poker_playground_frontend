@@ -5,8 +5,7 @@
 import { apiFetch } from './http';
 import type { PlayingCardModel } from '@/components/cards/types';
 
-/** 首期牌型（rules.md 2026-11-19 定稿）：单张 / 对子 / 三张 / 顺子 / 炸弹 */
-/** 与后端 ComboKind 同一契约（二期 P3 扩展 5 种，同一提交同步，见 docs/rules.md） */
+/** 与后端 ComboKind 同一契约：10 种牌型（首期 5 种 + 二期 P3 扩展 5 种，细则见 docs/rules.md） */
 export type RunningFastComboKind =
   | 'single'
   | 'pair'

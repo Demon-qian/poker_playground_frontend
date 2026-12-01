@@ -43,9 +43,31 @@ describe('toRunningFastView（DTO→视图模型映射）', () => {
     expect(view.table).toEqual({ seat: 'bot-1', cards: playingDto.table!.cards, kindLabel: '单张' });
   });
 
-  it('五种牌型文案映射齐全（kind→kindLabel，UI 不自行解释 kind）', () => {
-    const kinds = ['single', 'pair', 'triple', 'straight', 'bomb'] as const;
-    const labels = ['单张', '对子', '三张', '顺子', '炸弹'];
+  it('10 种牌型文案映射齐全（kind→kindLabel，UI 不自行解释 kind）', () => {
+    const kinds = [
+      'single',
+      'pair',
+      'triple',
+      'straight',
+      'bomb',
+      'trio-single',
+      'trio-pair',
+      'pair-straight',
+      'plane',
+      'plane-single',
+    ] as const;
+    const labels = [
+      '单张',
+      '对子',
+      '三张',
+      '顺子',
+      '炸弹',
+      '三带一',
+      '三带二',
+      '连对',
+      '飞机',
+      '飞机带单',
+    ];
     kinds.forEach((kind, i) => {
       const view = toRunningFastView({ ...playingDto, table: { ...playingDto.table!, kind } });
       expect(view.table?.kindLabel).toBe(labels[i]);
