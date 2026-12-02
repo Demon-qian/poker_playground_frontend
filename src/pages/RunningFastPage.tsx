@@ -178,7 +178,7 @@ function RunningFastGamePanel({ nickname }: { nickname: string }) {
   );
 }
 
-/** 跑得快页面（第六阶段牌桌视觉：三座位 / 翡翠绿桌面 / HUD 操作面板 / 行动高亮） */
+/** 跑得快页面（第七阶段牌桌视觉：三座位 / 全息数字牌桌 / HUD 操作面板 / 行动高亮） */
 export function RunningFastPage() {
   const { status, isGuest, player } = useAuth();
 

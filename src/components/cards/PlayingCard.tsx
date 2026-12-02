@@ -45,15 +45,16 @@ export interface FaceDownCardProps {
 
 export type PlayingCardProps = FaceUpCardProps | FaceDownCardProps;
 
-/** 牌背：深色面板底 + 科技青电路斜纹（2026-12-02 第七阶段霓虹化），尺寸与正面一致 */
+/** 牌背：深色面板底 + 科技青电路斜纹（2026-12-02 第七阶段霓虹化），尺寸与正面一致；
+ *  辉光 / 电路纹收口在 index.css 工具类（card-holo-glow / card-circuit），颜色由 token 推导 */
 function CardBack({ className }: { className?: string }) {
   return (
     <div
       role="img"
       aria-label="暗牌"
-      className={`flex h-14 w-10 items-center justify-center rounded-md border border-tech-cyan/40 bg-panel-2 shadow-[0_0_10px_rgba(0,229,255,0.15)] select-none sm:h-18 sm:w-13 ${className ?? ''}`}
+      className={`card-holo-glow flex h-14 w-10 items-center justify-center rounded-md border border-tech-cyan/40 bg-panel-2 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
-      <div className="h-9 w-6 rounded-sm border border-tech-cyan/50 bg-[repeating-linear-gradient(45deg,rgba(0,229,255,0.10)_0,rgba(0,229,255,0.10)_3px,transparent_3px,transparent_6px)] sm:h-12 sm:w-8" />
+      <div className="card-circuit h-9 w-6 rounded-sm border border-tech-cyan/50 sm:h-12 sm:w-8" />
     </div>
   );
 }
@@ -65,29 +66,28 @@ export function PlayingCard(props: PlayingCardProps) {
   const { rank, suit, className } = props;
   // 防御：类型已收紧，此处仅兜运行时异常（如调试工具注入非法值），不再静默透传
   const display = SUIT_DISPLAY[suit] ?? { symbol: '?', red: false, name: '' };
-  const color = display.red ? 'text-red-600' : 'text-slate-900';
+  // 红色用 red-700：red-600 在冰蓝渐变浅端对比度约 4.4:1，低于 WCAG AA 4.5:1（2026-12-02 评审整改）
+  const color = display.red ? 'text-red-700' : 'text-slate-900';
 
   return (
     <div
       role="img"
       aria-label={`${display.name}${rank}`}
-      className={`relative flex h-14 w-10 flex-col rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 shadow-[0_0_10px_rgba(0,229,255,0.18),0_4px_12px_rgba(0,0,0,0.35)] select-none sm:h-18 sm:w-13 ${className ?? ''}`}
+      className={`card-holo-glow relative flex h-14 w-10 flex-col rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
-      <span
-        aria-hidden="true"
-        className={`text-[10px] leading-none font-bold [text-shadow:0_0_6px_rgba(0,229,255,0.25)] sm:text-xs ${color}`}
-      >
+      {/* 辉光只保留在居中大花色（card-holo-text）：角标点数 10–12px 小字加辉光会糊化笔画 */}
+      <span aria-hidden="true" className={`text-[10px] leading-none font-bold sm:text-xs ${color}`}>
         {rank}
       </span>
       <span
         aria-hidden="true"
-        className={`self-center text-base leading-none [text-shadow:0_0_6px_rgba(0,229,255,0.25)] sm:text-xl ${color}`}
+        className={`card-holo-text self-center text-base leading-none sm:text-xl ${color}`}
       >
         {display.symbol}
       </span>
       <span
         aria-hidden="true"
-        className={`rotate-180 self-end text-[10px] leading-none font-bold [text-shadow:0_0_6px_rgba(0,229,255,0.25)] sm:text-xs ${color}`}
+        className={`rotate-180 self-end text-[10px] leading-none font-bold sm:text-xs ${color}`}
       >
         {rank}
       </span>

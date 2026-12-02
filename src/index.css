@@ -109,14 +109,15 @@ body {
    科技青网格 + 深色玻璃底（中心聚光）+ 霓虹描边外发光，全部由 token / color-mix 推导 */
 .poker-table {
   position: relative;
+  border-radius: var(--radius-panel);
   background:
     linear-gradient(
-      color-mix(in srgb, var(--color-tech-cyan) 7%, transparent) 1px,
+      color-mix(in srgb, var(--color-tech-cyan) 9%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--color-tech-cyan) 7%, transparent) 1px,
+      color-mix(in srgb, var(--color-tech-cyan) 9%, transparent) 1px,
       transparent 1px
     ),
     radial-gradient(
@@ -137,11 +138,11 @@ body {
     0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
-/* 牌桌四角 HUD 括号（装饰性伪元素，静态无动画） */
+/* 牌桌四角 HUD 括号（装饰性伪元素，静态无动画；inset 9px 避开圆角） */
 .poker-table::before {
   content: '';
   position: absolute;
-  inset: 5px;
+  inset: 9px;
   pointer-events: none;
   --hud-corner: color-mix(in srgb, var(--color-tech-cyan) 45%, transparent);
   background:
@@ -161,6 +162,30 @@ body {
   background: color-mix(in srgb, var(--color-panel) 75%, transparent);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 扑克牌霓虹工具类（2026-12-02 第七阶段评审收口：颜色一律由 token / color-mix 推导，
+   组件只引用类名，页面不散写 rgba 硬编码） */
+.card-holo-glow {
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--color-tech-cyan) 16%, transparent),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* 仅用于居中大花色符号（角标点数小字不加辉光，避免糊化笔画） */
+.card-holo-text {
+  text-shadow: 0 0 6px color-mix(in srgb, var(--color-tech-cyan) 25%, transparent);
+}
+
+/* 牌背电路斜纹 */
+.card-circuit {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--color-tech-cyan) 10%, transparent) 0,
+    color-mix(in srgb, var(--color-tech-cyan) 10%, transparent) 3px,
+    transparent 3px,
+    transparent 6px
+  );
 }
 
 /* 当前行动座位脉冲（玩家回合 / 最近出牌座位高亮） */

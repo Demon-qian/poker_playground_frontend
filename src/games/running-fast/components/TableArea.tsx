@@ -7,7 +7,7 @@ const SEAT_LABEL: Record<RunningFastSeatId, string> = {
   'bot-2': '电脑 2',
 };
 
-/** 桌面出牌区（第六阶段牌桌视觉）：翡翠绿桌面 + HUD 出牌信息；table 为 null 时桌面为空 */
+/** 桌面出牌区（第七阶段牌桌视觉）：全息数字牌桌 + HUD 出牌信息；table 为 null 时桌面为空 */
 export function TableArea({
   table,
   freeTurn = false,

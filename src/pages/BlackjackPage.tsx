@@ -110,7 +110,7 @@ function BlackjackGamePanel({ nickname }: { nickname: string }) {
   );
 }
 
-/** 21 点页面（第六阶段牌桌视觉：翡翠绿桌面 / 庄家座位 / HUD 操作面板） */
+/** 21 点页面（第七阶段牌桌视觉：全息数字牌桌 / 庄家座位 / HUD 操作面板） */
 export function BlackjackPage() {
   const { status, isGuest, player } = useAuth();
 
