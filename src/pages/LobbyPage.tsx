@@ -37,7 +37,7 @@ const GAME_CARDS = [
     title: '21 点',
     tagline: '庄家对决 · 尽量接近 21 点而不爆牌',
     cta: '立即开始',
-    panelClass: 'border-game-bj-accent/40 bg-gradient-to-br from-table-green to-panel',
+    panelClass: 'border-game-bj-accent/40 bg-gradient-to-br from-panel-2 to-panel',
     accentClass: 'text-game-bj-accent',
     ctaClass: 'bg-game-bj-accent/90 text-arena-bg hover:bg-game-bj-accent',
   },

@@ -55,6 +55,7 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
   - `HistoryPage` StatsCards：错误清空移入重试按钮回调；
   - `RunningFastPage`：选牌清空由 `useEffect([state])` 改为渲染期条件重置（`state` 引用变化 → `setLastState` + `setSelected`），400 保留选牌语义不变；
   - `PlayerHandArea`：`cardKey` 迁至 `games/running-fast/utils/cardKey.ts`（组件文件只导出组件，Fast refresh 约束），调用方导入路径同步更新。
+- **牌桌与扑克牌霓虹化（2026-12-02 第七阶段，见 `plans/第七阶段-牌桌与扑克牌霓虹化.md`）**：`.poker-table` 由翡翠绿绒布桌改为全息数字桌（科技青网格 + 深色玻璃底 + 霓虹描边外发光 + 四角 HUD 括号伪元素）；`PlayingCard` 牌背换 `panel-2` 底 + 科技青电路斜纹，牌面保留浅色可读底 + 冰蓝渐变 + 青色细边与淡青辉光，红黑花色语义与 aria 不变；删除 `--color-table-green` token（大厅 21 点主题卡渐变同步改 `from-panel-2`）。**红线保持**：hook / api / 逻辑零改动，104 例单测全绿；**工具坑**：drvfs 上 Vite 文件监听失效，改样式后需重启 dev server
 - **跑得快 UI 约定（2026-11-29 第四阶段，P1 整改轮补充）**：牌型文案（单张/对子/三张/顺子/炸弹）由 `toRunningFastView` 映射层收口，UI 不自行解释 `kind` 字面量；映射层对终局 `result` 做 win/lose 白名单校验（脏值降级 null → UI 兜底）、`revealedHands` 缺省归一化为空数组（避免 UI 崩溃）。手牌多选交互以 `cardKey`（rank-suit）为选中键，成功动作后清空选牌（2026-12-02 起改为渲染期条件重置：`state` 引用变化即条件 `setSelected`，400 错误不清空，保留选牌供调整）；`freeTurn` 时禁用过牌并提示「自由出牌权：必须出牌，不能过」；`freeTurn` 且桌面有牌时标注「上轮桌面」（不再是压制目标）；终局手牌为 0 显示「手牌已出完」；「再来一局」为 reset + start 直接开新局（与 404 分支一致）。可访问性：手牌按钮 aria-label 带花色名（如「选 黑桃3」）、终局揭示容器 `role="group"`。狗粮已验证：完整对局结算落库（game_record / running_fast_round / player_game_stats）、400 压不起提示且对局可继续、21 点回归正常
 - 独立 Git 仓库已初始化（`main` 分支，仓库级身份配置）
 

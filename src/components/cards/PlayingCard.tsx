@@ -45,15 +45,15 @@ export interface FaceDownCardProps {
 
 export type PlayingCardProps = FaceUpCardProps | FaceDownCardProps;
 
-/** 牌背：暗绿纹样，尺寸与正面一致 */
+/** 牌背：深色面板底 + 科技青电路斜纹（2026-12-02 第七阶段霓虹化），尺寸与正面一致 */
 function CardBack({ className }: { className?: string }) {
   return (
     <div
       role="img"
       aria-label="暗牌"
-      className={`flex h-14 w-10 items-center justify-center rounded-md border border-emerald-950/50 bg-emerald-950 shadow-md select-none sm:h-18 sm:w-13 ${className ?? ''}`}
+      className={`flex h-14 w-10 items-center justify-center rounded-md border border-tech-cyan/40 bg-panel-2 shadow-[0_0_10px_rgba(0,229,255,0.15)] select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
-      <div className="h-9 w-6 rounded-sm border border-emerald-600/60 bg-[repeating-linear-gradient(45deg,#064e3b_0,#064e3b_3px,#065f46_3px,#065f46_6px)] sm:h-12 sm:w-8" />
+      <div className="h-9 w-6 rounded-sm border border-tech-cyan/50 bg-[repeating-linear-gradient(45deg,rgba(0,229,255,0.10)_0,rgba(0,229,255,0.10)_3px,transparent_3px,transparent_6px)] sm:h-12 sm:w-8" />
     </div>
   );
 }
@@ -71,15 +71,24 @@ export function PlayingCard(props: PlayingCardProps) {
     <div
       role="img"
       aria-label={`${display.name}${rank}`}
-      className={`relative flex h-14 w-10 flex-col rounded-md border border-slate-300 bg-white p-1 shadow-md select-none sm:h-18 sm:w-13 ${className ?? ''}`}
+      className={`relative flex h-14 w-10 flex-col rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 shadow-[0_0_10px_rgba(0,229,255,0.18),0_4px_12px_rgba(0,0,0,0.35)] select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
-      <span aria-hidden="true" className={`text-[10px] leading-none font-bold sm:text-xs ${color}`}>
+      <span
+        aria-hidden="true"
+        className={`text-[10px] leading-none font-bold [text-shadow:0_0_6px_rgba(0,229,255,0.25)] sm:text-xs ${color}`}
+      >
         {rank}
       </span>
-      <span aria-hidden="true" className={`self-center text-base leading-none sm:text-xl ${color}`}>
+      <span
+        aria-hidden="true"
+        className={`self-center text-base leading-none [text-shadow:0_0_6px_rgba(0,229,255,0.25)] sm:text-xl ${color}`}
+      >
         {display.symbol}
       </span>
-      <span aria-hidden="true" className={`rotate-180 self-end text-[10px] leading-none font-bold sm:text-xs ${color}`}>
+      <span
+        aria-hidden="true"
+        className={`rotate-180 self-end text-[10px] leading-none font-bold [text-shadow:0_0_6px_rgba(0,229,255,0.25)] sm:text-xs ${color}`}
+      >
         {rank}
       </span>
     </div>
