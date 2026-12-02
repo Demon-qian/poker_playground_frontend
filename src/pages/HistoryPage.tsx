@@ -28,7 +28,9 @@ const RESULT_SYMBOL: Record<string, string> = {
   unknown: '?',
 };
 
-/** 统计卡片区：挂载时拉取一次（身份切换经父级 key 重挂载重新拉取）；失败可重试 */
+/** 统计卡片区：挂载时拉取一次（身份切换经父级 key 重挂载重新拉取）；失败可重试。
+ * 错误清空在重试回调内完成（事件回调 setState 合规），
+ * effect 内不做同步 setState，避免 react-hooks set-state-in-effect 级联渲染 */
 function StatsCards() {
   const [stats, setStats] = useState<PlayerStatsView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +39,6 @@ function StatsCards() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setError(null);
     listPlayerStats({}, { signal: controller.signal })
       .then((dtos) => {
         if (controller.signal.aborted) return;
@@ -58,7 +59,10 @@ function StatsCards() {
       >
         <p>统计加载失败：{error}</p>
         <button
-          onClick={() => setAttempt((a) => a + 1)}
+          onClick={() => {
+            setError(null);
+            setAttempt((a) => a + 1);
+          }}
           className="rounded-lg border border-status-danger/50 px-4 py-1.5 text-xs font-semibold text-status-danger transition-colors hover:bg-status-danger/15"
         >
           重试

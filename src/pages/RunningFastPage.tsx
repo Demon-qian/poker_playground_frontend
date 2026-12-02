@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '@/app/useAuth';
 import { useRunningFastGame } from '@/games/running-fast/hooks/useRunningFastGame';
 import { BotSeats } from '@/games/running-fast/components/BotSeats';
 import { TableArea } from '@/games/running-fast/components/TableArea';
-import { PlayerHandArea, cardKey } from '@/games/running-fast/components/PlayerHandArea';
+import { PlayerHandArea } from '@/games/running-fast/components/PlayerHandArea';
+import { cardKey } from '@/games/running-fast/utils/cardKey';
 import { RunningFastResultBanner } from '@/games/running-fast/components/RunningFastResultBanner';
 import type { PlayingCardModel } from '@/components/cards/types';
 
@@ -14,10 +15,14 @@ function RunningFastGamePanel({ nickname }: { nickname: string }) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   // 成功动作 / 重开局后清空选牌：state 引用变化即对局状态更新成功；
-  // 400（压不起等）不会触发本 effect，选牌保留供用户调整
-  useEffect(() => {
+  // 400（压不起等）不会触发本分支，选牌保留供用户调整。
+  // 采用 React 官方「props/state 变化时渲染期重置」模式（条件触发，非 effect），
+  // 避免 effect 内同步 setState 造成级联渲染（react-hooks set-state-in-effect）
+  const [lastState, setLastState] = useState(state);
+  if (state !== lastState) {
+    setLastState(state);
     setSelected(new Set());
-  }, [state]);
+  }
 
   const toggle = (key: string) => {
     if (busy) return;

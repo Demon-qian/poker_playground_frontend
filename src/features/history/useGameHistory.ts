@@ -59,15 +59,20 @@ export function useGameHistory() {
     };
   }, []);
 
-  /** 拉取一页并按代次落地（loadingMore 区分首屏与追加） */
+  /**
+   * 拉取一页并按代次落地。
+   * 注意：同步段（首个 await 之前）不得调用 setState——首拉由 useEffect 驱动时，
+   * effect 内同步 setState 会触发级联渲染（react-hooks set-state-in-effect）。
+   * loading/error 标记改由调用方在触发时机设置：
+   * - 挂载首拉：初始 state 即 loading=true / error=null，无需设置；
+   * - setFilter / retry / loadMore 均为事件回调，回调内 setState 合规。
+   */
   const fetchPage = useCallback(async (cursor: number | null, append: boolean) => {
     if (busyEpochRef.current !== null) return;
     const epoch = epochRef.current;
     busyEpochRef.current = epoch;
     const controller = new AbortController();
     controllerRef.current = controller;
-    append ? setLoadingMore(true) : setLoading(true);
-    setError(null);
     try {
       const page = await listGameRecords(
         { gameType: toGameTypeParam(filterRef.current), beforeId: cursor ?? undefined, limit: 20 },
@@ -91,7 +96,11 @@ export function useGameHistory() {
       if (controllerRef.current === controller) controllerRef.current = null;
       if (busyEpochRef.current === epoch) busyEpochRef.current = null;
       if (!disposedRef.current && !controller.signal.aborted) {
-        append ? setLoadingMore(false) : setLoading(false);
+        if (append) {
+          setLoadingMore(false);
+        } else {
+          setLoading(false);
+        }
       }
     }
   }, []);
@@ -115,13 +124,16 @@ export function useGameHistory() {
     void fetchPage(null, false);
   }, [fetchPage]);
 
-  // 首次挂载拉取首屏
+  // 首次挂载拉取首屏（初始 state 已是 loading=true / error=null，
+  // fetchPage 同步段不再 setState，避免 effect 内同步 setState 触发级联渲染）
   useEffect(() => {
     void fetchPage(null, false);
   }, [fetchPage]);
 
   const loadMore = useCallback(() => {
     if (nextCursorRef.current === null || busyEpochRef.current !== null) return;
+    setError(null);
+    setLoadingMore(true);
     void fetchPage(nextCursorRef.current, true);
   }, [fetchPage]);
 

@@ -1,5 +1,6 @@
 import { PlayingCard } from '@/components/cards/PlayingCard';
 import type { PlayingCardModel } from '@/components/cards/types';
+import { cardKey } from '@/games/running-fast/utils/cardKey';
 
 /** 花色 → 中文名（aria 语义用，展示符号映射在 PlayingCard 封装层） */
 const SUIT_NAME: Record<string, string> = {
@@ -8,11 +9,6 @@ const SUIT_NAME: Record<string, string> = {
   D: '方块',
   C: '梅花',
 };
-
-/** 手牌多选 key：一副牌内单张唯一（同点同花只有一张） */
-export function cardKey(card: PlayingCardModel): string {
-  return `${card.rank}-${card.suit}`;
-}
 
 /** 玩家手牌区：点击选中 / 取消（选中牌上浮 + 高亮），多选后由操作栏提交 */
 export function PlayerHandArea({

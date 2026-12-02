@@ -73,6 +73,10 @@ function useHealth(): HealthState {
  * 数据区块三态（2026-11-30 整改）：pending（null）/ failed / loaded（数组，空数组才是真空态）。
  * effect 依赖 playerId：身份切换时中止旧请求、清空旧数据、重新拉取，防止串台。
  * 失败不静默吞掉：展示「加载失败」+ 重试按钮（attempt 代次驱动重拉）。
+ * pending 重置时机（2026-12-02 lint 整改）：
+ * - 身份切换 → 渲染期条件重置（React 官方「props 变化时重置 state」模式）；
+ * - reload 重试 → 事件回调内重置；
+ * 不在 effect 内同步 setState，避免 react-hooks set-state-in-effect 级联渲染。
  */
 type DataState<T> = { status: 'pending' } | { status: 'failed' } | { status: 'loaded'; data: T };
 
@@ -82,9 +86,13 @@ function useRecentRecords(playerId: number | undefined): {
 } {
   const [state, setState] = useState<DataState<GameRecordView[]>>({ status: 'pending' });
   const [attempt, setAttempt] = useState(0);
+  const [prevPlayerId, setPrevPlayerId] = useState(playerId);
+  if (playerId !== prevPlayerId) {
+    setPrevPlayerId(playerId);
+    setState({ status: 'pending' });
+  }
   useEffect(() => {
     const controller = new AbortController();
-    setState({ status: 'pending' });
     listGameRecords({ limit: 5 }, { signal: controller.signal })
       .then((page) => {
         if (controller.signal.aborted) return;
@@ -97,19 +105,29 @@ function useRecentRecords(playerId: number | undefined): {
       });
     return () => controller.abort();
   }, [playerId, attempt]);
-  return { state, reload: () => setAttempt((a) => a + 1) };
+  return {
+    state,
+    reload: () => {
+      setState({ status: 'pending' });
+      setAttempt((a) => a + 1);
+    },
+  };
 }
 
-/** 分游戏胜率（真实接口；三态与身份切换语义同上） */
+/** 分游戏胜率（真实接口；三态与身份切换语义、pending 重置时机同上） */
 function usePlayerStats(playerId: number | undefined): {
   state: DataState<PlayerStatsView[]>;
   reload: () => void;
 } {
   const [state, setState] = useState<DataState<PlayerStatsView[]>>({ status: 'pending' });
   const [attempt, setAttempt] = useState(0);
+  const [prevPlayerId, setPrevPlayerId] = useState(playerId);
+  if (playerId !== prevPlayerId) {
+    setPrevPlayerId(playerId);
+    setState({ status: 'pending' });
+  }
   useEffect(() => {
     const controller = new AbortController();
-    setState({ status: 'pending' });
     listPlayerStats({}, { signal: controller.signal })
       .then((dtos) => {
         if (controller.signal.aborted) return;
@@ -122,7 +140,13 @@ function usePlayerStats(playerId: number | undefined): {
       });
     return () => controller.abort();
   }, [playerId, attempt]);
-  return { state, reload: () => setAttempt((a) => a + 1) };
+  return {
+    state,
+    reload: () => {
+      setState({ status: 'pending' });
+      setAttempt((a) => a + 1);
+    },
+  };
 }
 
 /** 数据区块通用渲染：pending / failed（含重试）/ 真空态 / 内容 */
