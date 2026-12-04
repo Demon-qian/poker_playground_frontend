@@ -138,8 +138,8 @@ describe('BlackjackPage（21 点关键流程组件测试）', () => {
     await startToPlaying();
     vi.mocked(playBlackjackAction).mockReturnValue(d.promise);
     fireEvent.click(screen.getByRole('button', { name: '停牌' }));
-    expect((screen.getByRole('button', { name: '要牌' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: '停牌' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '要牌' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '停牌' }).disabled).toBe(true);
     d.resolve(finishedState('s-1'));
     await waitFor(() => {
       expect(screen.getByTestId('blackjack-result')).toBeTruthy();

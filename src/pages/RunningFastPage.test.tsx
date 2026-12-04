@@ -118,8 +118,8 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
     renderPage();
     await startToPlaying();
     expect(screen.getByTestId('free-turn-hint').textContent).toContain('必须出牌');
-    expect((screen.getByRole('button', { name: '过牌' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: '出牌' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '过牌' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '出牌' }).disabled).toBe(true);
     // 手牌按钮 aria-label 带花色名（P1-5 a11y）
     expect(screen.getByRole('button', { name: '选 黑桃3' })).toBeTruthy();
   });
@@ -146,7 +146,7 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
     await waitFor(() => {
       expect(screen.queryByRole('alert')).toBeNull();
       expect(screen.getByRole('button', { name: '选 黑桃3' })).toBeTruthy();
-      expect((screen.getByRole('button', { name: '出牌' }) as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: '出牌' }).disabled).toBe(true);
     });
   });
 

@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPlayer(null);
       setStatus('needs-login');
     });
-    (async () => {
+    void (async () => {
       try {
         const session = await bootstrapAuth();
         if (disposed) return;

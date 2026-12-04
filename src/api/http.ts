@@ -56,7 +56,7 @@ function joinUrl(base: string, path: string): string {
 /** 后端错误响应的 message 可能是 string 或 string[]，统一拼成可读文本 */
 function toMessage(data: unknown, fallback: string): string {
   if (typeof data === 'object' && data !== null && 'message' in data) {
-    const message = (data as { message: unknown }).message;
+    const message = data.message;
     if (Array.isArray(message)) {
       const text = message.map(String).join('；');
       if (text) return text;
