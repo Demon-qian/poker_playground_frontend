@@ -7,7 +7,7 @@ import { LobbyPage } from '@/pages/LobbyPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RunningFastPage } from '@/pages/RunningFastPage';
 
-const STATUS_LABEL: Record<string, string> = {
+const STATUS_LABEL: Partial<Record<string, string>> = {
   booting: '登录中…',
   guest: '游客',
   authenticated: '已登录',

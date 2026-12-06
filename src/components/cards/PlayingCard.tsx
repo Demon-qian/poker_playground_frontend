@@ -16,10 +16,9 @@
 
 import type { CardRank, CardSuit } from './types';
 
-/** 花色 → 符号 / 颜色 / 中文名映射，收口在本层（红色：♥ ♦，黑色：♠ ♣） */
-const SUIT_DISPLAY: Record<
-  CardSuit,
-  { symbol: string; red: boolean; name: string }
+/** 花色 → 符号 / 颜色 / 中文名映射，收口在本层（红色：♥ ♦，黑色：♠ ♣）；Partial 配合运行时兜底 */
+const SUIT_DISPLAY: Partial<
+  Record<CardSuit, { symbol: string; red: boolean; name: string }>
 > = {
   S: { symbol: '♠', red: false, name: '黑桃' },
   H: { symbol: '♥', red: true, name: '红桃' },

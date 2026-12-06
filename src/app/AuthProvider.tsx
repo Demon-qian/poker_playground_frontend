@@ -24,7 +24,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [bootTick, setBootTick] = useState(0);
 
   useEffect(() => {
-    let disposed = false;
+    // disposed 用对象包装：裸 let 会被 TS 按 IIFE 调用时刻窄化为 false，误判闭包内判空恒假
+    const state = { disposed: false };
     const off = onAuthExpired(() => {
       // 401 链路耗尽：会话失效（正式账号凭据失效 / 游客重注册也失败）
       setAccessToken(null);
@@ -35,16 +36,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void (async () => {
       try {
         const session = await bootstrapAuth();
-        if (disposed) return;
+        if (state.disposed) return;
         setPlayer(session.player);
         setStatus(session.isGuest ? 'guest' : 'authenticated');
       } catch {
-        if (disposed) return;
+        if (state.disposed) return;
         setStatus('error');
       }
     })();
     return () => {
-      disposed = true;
+      state.disposed = true;
       off();
     };
   }, [bootTick]);

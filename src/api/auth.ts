@@ -59,13 +59,12 @@ export function loadSession(): AuthSession | null {
 function isAuthSession(value: unknown): value is AuthSession {
   if (typeof value !== 'object' || value === null) return false;
   const s = value as Record<string, unknown>;
-  const player = s.player as Record<string, unknown> | undefined;
+  const player = s.player as Record<string, unknown> | null;
   return (
     typeof s.username === 'string' &&
     typeof s.password === 'string' &&
     typeof s.isGuest === 'boolean' &&
     typeof s.accessToken === 'string' &&
-    typeof player === 'object' &&
     player !== null &&
     typeof player.id === 'number' &&
     typeof player.username === 'string' &&

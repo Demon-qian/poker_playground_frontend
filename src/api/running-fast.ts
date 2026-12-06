@@ -44,8 +44,8 @@ export interface RunningFastStateView {
 export type RunningFastAction =
   { type: 'play'; cards: PlayingCardModel[] } | { type: 'pass' };
 
-/** 牌型 → 展示文案（纯展示语义，映射层收口） */
-const KIND_LABEL: Record<RunningFastComboKind, string> = {
+/** 牌型 → 展示文案（纯展示语义，映射层收口）；Partial 配合脏 DTO 运行时降级 */
+const KIND_LABEL: Partial<Record<RunningFastComboKind, string>> = {
   single: '单张',
   pair: '对子',
   triple: '三张',

@@ -14,6 +14,7 @@
 | 文档 | 内容 |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | 前端结构与职责边界 |
+| [docs/lint-rules.md](docs/lint-rules.md) | ESLint 规则基线与演进路线（规则治理单一事实源） |
 | [plans/](plans/) | 阶段计划 |
 
 > 游戏规则细则与 API 契约见 **backend 仓库**（`docs/rules.md`、`docs/api.md`），本仓库不复制内容，后端为权威方。
