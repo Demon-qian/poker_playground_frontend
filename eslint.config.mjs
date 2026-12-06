@@ -47,10 +47,11 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      '@typescript-eslint/no-explicit-any': 'off',
+      // 摸底显式 any 为 0（四评转正）：src 全程禁 any
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
-      // 测试中的 async mock 合法地没有 await
-      '@typescript-eslint/require-await': 'off',
+      // src 全程禁 async 无 await（测试在 override 放宽）
+      '@typescript-eslint/require-await': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -61,7 +62,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-assignment': 'error',
       '@typescript-eslint/no-unsafe-call': 'error',
       '@typescript-eslint/no-unsafe-member-access': 'error',
-      // 类型安全豁免（第三档过渡，见 docs/lint-rules.md §第三档）
+      // 长期豁免（见 docs/lint-rules.md §4）：{} 作为泛型约束场景有用，与第三档无关
       '@typescript-eslint/no-empty-object-type': 'off',
     },
   },
@@ -74,12 +75,13 @@ export default tseslint.config(
       },
     },
     rules: {
-      // 测试文件：vi.fn() 等 mock 链路天然是 any，类型安全规则局部放宽（docs/lint-rules.md §第三档）
+      // 测试文件放宽（分类见 backend/docs/lint-rules.md §7）：mock 链路天然 any；
+      // no-unsafe-return 前端 test 本就 0 违规，未纳入放宽
       '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/require-await': 'off',
     },
   },
 );
