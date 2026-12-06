@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,6 +24,8 @@ jobs:
         run: npm ci
       - name: Lint（零警告基线）
         run: npm run lint
+      - name: Format check（Prettier 风格基线）
+        run: npm run format:check
       - name: Unit tests
         run: npm test
       - name: Build

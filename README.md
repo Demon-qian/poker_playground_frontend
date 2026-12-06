@@ -42,9 +42,10 @@ npm run preview   # 预览构建产物
 
 ## CI
 
-GitHub Actions（`.github/workflows/ci.yml`）：push main / PR 触发，Node 24，依次跑
-`npm ci → lint（--max-warnings 0）→ 单测 → build`。本地提交前跑 `npm run lint && npm test`
-可提前拦住大部分 CI 失败。
+GitHub Actions（`.github/workflows/ci.yml`）：push main / 目标为 main 的 PR 触发，Node 24，
+依次跑 `npm ci → lint（--max-warnings 0）→ format:check → 单测 → build`。本地提交前建议跑
+`npm run lint && npm test && npm run build`。涉及前后端契约（牌型 kind 文案映射等）的改动，
+须在 backend 仓库同步跑 lint + test 验证后再合并（两仓库 CI 目前互不联动）。
 
 ## 职责边界
 
