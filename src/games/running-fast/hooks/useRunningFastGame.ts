@@ -84,7 +84,8 @@ export function useRunningFastGame() {
 
   const act = useCallback(async (action: RunningFastAction) => {
     const current = stateRef.current;
-    if (inFlightRef.current || !current || current.status === 'finished') return;
+    if (inFlightRef.current || !current || current.status === 'finished')
+      return;
     inFlightRef.current = true;
     const controller = new AbortController();
     controllerRef.current = controller;

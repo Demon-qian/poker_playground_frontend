@@ -11,10 +11,25 @@ import type { PlayerStatsView } from '@/api/stats';
 type HealthState = 'checking' | 'ok' | 'down';
 
 /** 结果徽标：文字 + 符号双重区分（不依赖颜色单一通道，2026-11-30 a11y 整改） */
-const RESULT_BADGE: Record<string, { symbol: string; text: string; tone: string }> = {
-  win: { symbol: '✓', text: '胜利', tone: 'bg-status-success/15 text-status-success' },
-  lose: { symbol: '✕', text: '失败', tone: 'bg-status-danger/15 text-status-danger' },
-  draw: { symbol: '＝', text: '平局', tone: 'bg-status-warning/15 text-status-warning' },
+const RESULT_BADGE: Record<
+  string,
+  { symbol: string; text: string; tone: string }
+> = {
+  win: {
+    symbol: '✓',
+    text: '胜利',
+    tone: 'bg-status-success/15 text-status-success',
+  },
+  lose: {
+    symbol: '✕',
+    text: '失败',
+    tone: 'bg-status-danger/15 text-status-danger',
+  },
+  draw: {
+    symbol: '＝',
+    text: '平局',
+    tone: 'bg-status-warning/15 text-status-warning',
+  },
   unknown: { symbol: '?', text: '未知', tone: 'bg-white/10 text-text-sub' },
 };
 
@@ -37,7 +52,8 @@ const GAME_CARDS = [
     title: '21 点',
     tagline: '庄家对决 · 尽量接近 21 点而不爆牌',
     cta: '立即开始',
-    panelClass: 'border-game-bj-accent/40 bg-gradient-to-br from-panel-2 to-panel',
+    panelClass:
+      'border-game-bj-accent/40 bg-gradient-to-br from-panel-2 to-panel',
     accentClass: 'text-game-bj-accent',
     ctaClass: 'bg-game-bj-accent/90 text-arena-bg hover:bg-game-bj-accent',
   },
@@ -46,7 +62,8 @@ const GAME_CARDS = [
     title: '跑得快',
     tagline: '闪电快局 · 三人竞速率先出完',
     cta: '快速开始',
-    panelClass: 'border-game-rf-accent/40 bg-gradient-to-br from-game-rf-accent/10 to-panel',
+    panelClass:
+      'border-game-rf-accent/40 bg-gradient-to-br from-game-rf-accent/10 to-panel',
     accentClass: 'text-game-rf-accent',
     ctaClass: 'bg-game-rf-accent/90 text-arena-bg hover:bg-game-rf-accent',
   },
@@ -78,13 +95,16 @@ function useHealth(): HealthState {
  * - reload 重试 → 事件回调内重置；
  * 不在 effect 内同步 setState，避免 react-hooks set-state-in-effect 级联渲染。
  */
-type DataState<T> = { status: 'pending' } | { status: 'failed' } | { status: 'loaded'; data: T };
+type DataState<T> =
+  { status: 'pending' } | { status: 'failed' } | { status: 'loaded'; data: T };
 
 function useRecentRecords(playerId: number | undefined): {
   state: DataState<GameRecordView[]>;
   reload: () => void;
 } {
-  const [state, setState] = useState<DataState<GameRecordView[]>>({ status: 'pending' });
+  const [state, setState] = useState<DataState<GameRecordView[]>>({
+    status: 'pending',
+  });
   const [attempt, setAttempt] = useState(0);
   const [prevPlayerId, setPrevPlayerId] = useState(playerId);
   if (playerId !== prevPlayerId) {
@@ -119,7 +139,9 @@ function usePlayerStats(playerId: number | undefined): {
   state: DataState<PlayerStatsView[]>;
   reload: () => void;
 } {
-  const [state, setState] = useState<DataState<PlayerStatsView[]>>({ status: 'pending' });
+  const [state, setState] = useState<DataState<PlayerStatsView[]>>({
+    status: 'pending',
+  });
   const [attempt, setAttempt] = useState(0);
   const [prevPlayerId, setPrevPlayerId] = useState(playerId);
   if (playerId !== prevPlayerId) {
@@ -253,23 +275,33 @@ export function LobbyPage() {
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="flex min-w-0 flex-col gap-6">
             {/* 热门游戏卡片（只渲染已实现的两款游戏） */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="game-cards">
+            <div
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+              data-testid="game-cards"
+            >
               {GAME_CARDS.map((game) => (
                 <Link
                   key={game.to}
                   to={game.to}
                   className={`group flex flex-col gap-3 rounded-card border p-5 transition hover:-translate-y-1 hover:shadow-lg ${game.panelClass}`}
                 >
-                  <span className={`font-display text-xs tracking-widest ${game.accentClass}`}>
+                  <span
+                    className={`font-display text-xs tracking-widest ${game.accentClass}`}
+                  >
                     CARD GAME
                   </span>
-                  <div className="text-xl font-bold text-text-main">{game.title}</div>
+                  <div className="text-xl font-bold text-text-main">
+                    {game.title}
+                  </div>
                   <p className="text-sm text-text-sub">{game.tagline}</p>
                   <span
                     className={`mt-2 inline-flex w-fit items-center rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${game.ctaClass}`}
                   >
                     {game.cta}
-                    <span aria-hidden="true" className="ml-1.5 transition-transform group-hover:translate-x-0.5">
+                    <span
+                      aria-hidden="true"
+                      className="ml-1.5 transition-transform group-hover:translate-x-0.5"
+                    >
                       →
                     </span>
                   </span>
@@ -279,7 +311,9 @@ export function LobbyPage() {
 
             {/* 最近游戏记录（真实数据，三态：pending / failed+重试 / 空态 / 列表） */}
             <section className="rounded-card border border-white/5 bg-panel p-4">
-              <h2 className="mb-3 text-sm font-semibold text-text-sub">最近游戏记录</h2>
+              <h2 className="mb-3 text-sm font-semibold text-text-sub">
+                最近游戏记录
+              </h2>
               <DataGate
                 state={recent.state}
                 onReload={recent.reload}
@@ -299,7 +333,9 @@ export function LobbyPage() {
                           </span>
                           <ResultBadge result={record.resultKind} />
                         </div>
-                        <span className="text-xs text-text-sub">{record.startedAtText}</span>
+                        <span className="text-xs text-text-sub">
+                          {record.startedAtText}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -309,14 +345,21 @@ export function LobbyPage() {
 
             {/* 后端连接状态（真实接口，保留语义） */}
             <p className="text-xs text-text-sub/70" data-testid="health-status">
-              后端服务：{health === 'checking' ? '检测中…' : health === 'ok' ? '已连接' : '不可用'}
+              后端服务：
+              {health === 'checking'
+                ? '检测中…'
+                : health === 'ok'
+                  ? '已连接'
+                  : '不可用'}
             </p>
           </div>
 
           {/* 右栏：≥1440 三栏显示，1280–1439 收起（规格：收右栏） */}
           <aside className="hidden min-w-0 flex-col gap-4 3xl:flex">
             <section className="rounded-card border border-white/5 bg-panel p-4">
-              <h2 className="mb-3 text-sm font-semibold text-text-sub">个人信息</h2>
+              <h2 className="mb-3 text-sm font-semibold text-text-sub">
+                个人信息
+              </h2>
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
@@ -336,7 +379,9 @@ export function LobbyPage() {
             </section>
 
             <section className="rounded-card border border-white/5 bg-panel p-4">
-              <h2 className="mb-3 text-sm font-semibold text-text-sub">胜率一览</h2>
+              <h2 className="mb-3 text-sm font-semibold text-text-sub">
+                胜率一览
+              </h2>
               <DataGate
                 state={statList.state}
                 onReload={statList.reload}
@@ -348,8 +393,12 @@ export function LobbyPage() {
                     {stats.map((stat) => (
                       <li key={stat.gameType} className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-text-main">{stat.gameLabel}</span>
-                          <span className="font-bold text-tech-cyan">{stat.winRateText}</span>
+                          <span className="text-text-main">
+                            {stat.gameLabel}
+                          </span>
+                          <span className="font-bold text-tech-cyan">
+                            {stat.winRateText}
+                          </span>
                         </div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
                           <div
@@ -360,7 +409,8 @@ export function LobbyPage() {
                           />
                         </div>
                         <span className="text-xs text-text-sub">
-                          {stat.totalGames} 局 · 胜 {stat.winCount} · 负 {stat.loseCount}
+                          {stat.totalGames} 局 · 胜 {stat.winCount} · 负{' '}
+                          {stat.loseCount}
                           {stat.drawCount > 0 && ` · 平 ${stat.drawCount}`}
                         </span>
                       </li>

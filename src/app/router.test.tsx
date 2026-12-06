@@ -11,7 +11,9 @@ vi.mock('./useAuth', () => ({
 
 import type { AuthContextValue } from './useAuth';
 
-const authValue = (overrides: Partial<AuthContextValue> = {}): AuthContextValue => ({
+const authValue = (
+  overrides: Partial<AuthContextValue> = {},
+): AuthContextValue => ({
   status: 'authenticated',
   player: { id: 1, username: 'guest_test', nickname: '玩家' },
   isGuest: true,

@@ -27,7 +27,9 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     const action =
-      mode === 'login' ? login(username, password) : register(username, password, nickname);
+      mode === 'login'
+        ? login(username, password)
+        : register(username, password, nickname);
     action
       .then(() => navigate('/'))
       .catch((err: unknown) => {
@@ -82,7 +84,9 @@ export function LoginPage() {
       {/* 表单卡片：逻辑原样 */}
       <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-card border border-white/5 bg-panel p-6 md:p-8 lg:mx-0">
         <div className="flex items-baseline justify-between">
-          <h1 className="text-2xl font-bold">{mode === 'login' ? '登录' : '注册'}</h1>
+          <h1 className="text-2xl font-bold">
+            {mode === 'login' ? '登录' : '注册'}
+          </h1>
           <span className="font-display text-xs tracking-[0.25em] text-tech-cyan">
             {mode === 'login' ? 'SIGN IN' : 'SIGN UP'}
           </span>
@@ -93,12 +97,16 @@ export function LoginPage() {
             className="flex flex-col gap-2 rounded-lg border border-tech-cyan/25 bg-panel-2 px-4 py-2 text-sm text-text-sub"
             data-testid="guest-hint"
           >
-            <span>当前为游客身份（{player.nickname}）。绑定正式账号后，游客战绩不会合并到新账号（首期约定）。</span>
+            <span>
+              当前为游客身份（{player.nickname}
+              ）。绑定正式账号后，游客战绩不会合并到新账号（首期约定）。
+            </span>
             {/* 注销入口（二期 P1，D2 决策）：匿名化本人账号，对局/战绩保留归「已注销用户」 */}
             {confirmingDelete ? (
               <div className="flex flex-col gap-2 rounded-lg border border-status-danger/40 bg-status-danger/10 px-3 py-2">
                 <span className="text-status-danger">
-                  确认注销账号 {player.username}？该操作不可恢复：昵称将变为「已注销用户」，
+                  确认注销账号 {player.username}
+                  ？该操作不可恢复：昵称将变为「已注销用户」，
                   历史战绩保留但不再关联任何可登录账号。
                 </span>
                 <div className="flex gap-2">
@@ -162,7 +170,9 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              autoComplete={
+                mode === 'login' ? 'current-password' : 'new-password'
+              }
               className="rounded-lg border border-white/10 bg-panel-2 px-3 py-2 text-text-main outline-none transition-colors focus:border-tech-cyan/60"
             />
           </label>
@@ -195,7 +205,10 @@ export function LoginPage() {
         >
           {mode === 'login' ? '没有账号？去注册' : '已有账号？去登录'}
         </button>
-        <Link to="/" className="text-sm text-text-sub underline hover:text-text-main">
+        <Link
+          to="/"
+          className="text-sm text-text-sub underline hover:text-text-main"
+        >
           返回大厅（继续以游客身份游玩）
         </Link>
       </section>

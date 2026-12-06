@@ -1,9 +1,21 @@
 import type { BlackjackView } from '@/api/blackjack';
 
-const RESULT_LABEL: Record<NonNullable<BlackjackView['result']>, { text: string; tone: string }> = {
-  win: { text: '你赢了 🎉', tone: 'border-status-success/50 bg-status-success/10 text-status-success' },
-  lose: { text: '你输了', tone: 'border-status-danger/50 bg-status-danger/10 text-status-danger' },
-  draw: { text: '平局', tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning' },
+const RESULT_LABEL: Record<
+  NonNullable<BlackjackView['result']>,
+  { text: string; tone: string }
+> = {
+  win: {
+    text: '你赢了 🎉',
+    tone: 'border-status-success/50 bg-status-success/10 text-status-success',
+  },
+  lose: {
+    text: '你输了',
+    tone: 'border-status-danger/50 bg-status-danger/10 text-status-danger',
+  },
+  draw: {
+    text: '平局',
+    tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
+  },
 };
 
 /** 结算横幅：终局展示结果并引导再来一局（第六阶段 token 化） */

@@ -78,7 +78,9 @@ describe('useBlackjackGame', () => {
   });
 
   it('start 失败：写入结构化错误（保留 status），不产生 state', async () => {
-    vi.mocked(startBlackjackSession).mockRejectedValue(new ApiError('未登录', 401));
+    vi.mocked(startBlackjackSession).mockRejectedValue(
+      new ApiError('未登录', 401),
+    );
     const { result } = renderHook(() => useBlackjackGame());
     await act(async () => {
       await result.current.start();
@@ -198,7 +200,11 @@ describe('useBlackjackGame', () => {
     await act(async () => {
       await result.current.act('stand');
     });
-    expect(playBlackjackAction).toHaveBeenCalledWith('s-1', 'stand', expect.anything());
+    expect(playBlackjackAction).toHaveBeenCalledWith(
+      's-1',
+      'stand',
+      expect.anything(),
+    );
     expect(result.current.phase).toBe('settled');
     expect(result.current.state?.result).toBe('win');
     expect(result.current.busy).toBe(false);
@@ -226,7 +232,9 @@ describe('useBlackjackGame', () => {
     await act(async () => {
       await result.current.start();
     });
-    vi.mocked(playBlackjackAction).mockRejectedValue(new ApiError('动作非法', 400));
+    vi.mocked(playBlackjackAction).mockRejectedValue(
+      new ApiError('动作非法', 400),
+    );
     await act(async () => {
       await result.current.act('hit');
     });
@@ -240,13 +248,18 @@ describe('useBlackjackGame', () => {
     await act(async () => {
       await result.current.start();
     });
-    vi.mocked(playBlackjackAction).mockRejectedValue(new ApiError('会话不存在', 404));
+    vi.mocked(playBlackjackAction).mockRejectedValue(
+      new ApiError('会话不存在', 404),
+    );
     await act(async () => {
       await result.current.act('hit');
     });
     expect(result.current.state).toBeNull();
     expect(result.current.phase).toBe('idle');
-    expect(result.current.error).toEqual({ message: '会话不存在', status: 404 });
+    expect(result.current.error).toEqual({
+      message: '会话不存在',
+      status: 404,
+    });
     expect(result.current.busy).toBe(false);
   });
 

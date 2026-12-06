@@ -17,7 +17,10 @@
 import type { CardRank, CardSuit } from './types';
 
 /** 花色 → 符号 / 颜色 / 中文名映射，收口在本层（红色：♥ ♦，黑色：♠ ♣） */
-const SUIT_DISPLAY: Record<CardSuit, { symbol: string; red: boolean; name: string }> = {
+const SUIT_DISPLAY: Record<
+  CardSuit,
+  { symbol: string; red: boolean; name: string }
+> = {
   S: { symbol: '♠', red: false, name: '黑桃' },
   H: { symbol: '♥', red: true, name: '红桃' },
   D: { symbol: '♦', red: true, name: '方块' },
@@ -76,7 +79,10 @@ export function PlayingCard(props: PlayingCardProps) {
       className={`card-holo-glow relative flex h-14 w-10 flex-col rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
       {/* 辉光只保留在居中大花色（card-holo-text）：角标点数 10–12px 小字加辉光会糊化笔画 */}
-      <span aria-hidden="true" className={`text-[10px] leading-none font-bold sm:text-xs ${color}`}>
+      <span
+        aria-hidden="true"
+        className={`text-[10px] leading-none font-bold sm:text-xs ${color}`}
+      >
         {rank}
       </span>
       <span

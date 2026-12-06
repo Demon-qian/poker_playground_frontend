@@ -51,7 +51,10 @@ describe('LobbyPage（游客首访注册链路的 UI 分支）', () => {
     vi.mocked(bootstrapAuth).mockResolvedValue(guestSession);
     vi.mocked(getHealth).mockResolvedValue({ status: 'ok' });
     // 大厅新增真实数据区块（2026-11-30 视觉升级）：默认空数据，语义断言不变
-    vi.mocked(listGameRecords).mockResolvedValue({ items: [], next_cursor: null });
+    vi.mocked(listGameRecords).mockResolvedValue({
+      items: [],
+      next_cursor: null,
+    });
     vi.mocked(listPlayerStats).mockResolvedValue([]);
   });
 
@@ -68,15 +71,21 @@ describe('LobbyPage（游客首访注册链路的 UI 分支）', () => {
     // booting 提示先出现
     expect(screen.getByTestId('auth-status').textContent).toContain('游客身份');
     await waitFor(() => {
-      expect(screen.getByTestId('auth-status').textContent).toContain('你好，游客');
+      expect(screen.getByTestId('auth-status').textContent).toContain(
+        '你好，游客',
+      );
     });
     await waitFor(() => {
-      expect(screen.getByTestId('health-status').textContent).toContain('已连接');
+      expect(screen.getByTestId('health-status').textContent).toContain(
+        '已连接',
+      );
     });
     // 游戏卡片只渲染已实现的两款：21 点 / 跑得快（不伪造未实现游戏入口）
     expect(screen.getByTestId('game-cards').textContent).toContain('21 点');
     expect(screen.getByTestId('game-cards').textContent).toContain('跑得快');
-    expect(screen.getByTestId('game-cards').textContent).not.toContain('斗地主');
+    expect(screen.getByTestId('game-cards').textContent).not.toContain(
+      '斗地主',
+    );
     expect(bootstrapAuth).toHaveBeenCalledTimes(1);
   });
 });

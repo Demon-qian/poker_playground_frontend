@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { playBlackjackAction, startBlackjackSession, toBlackjackView } from '@/api/blackjack';
+import {
+  playBlackjackAction,
+  startBlackjackSession,
+  toBlackjackView,
+} from '@/api/blackjack';
 import { ApiError } from '@/api/http';
 import type { BlackjackAction, BlackjackView } from '@/api/blackjack';
 
@@ -88,7 +92,8 @@ export function useBlackjackGame() {
 
   const act = useCallback(async (action: BlackjackAction) => {
     const current = stateRef.current;
-    if (inFlightRef.current || !current || current.status === 'finished') return;
+    if (inFlightRef.current || !current || current.status === 'finished')
+      return;
     inFlightRef.current = true;
     const controller = new AbortController();
     controllerRef.current = controller;

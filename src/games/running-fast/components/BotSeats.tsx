@@ -39,7 +39,9 @@ export function BotSeats({
                 >
                   AI
                 </span>
-                <span className="text-sm font-medium text-text-main">{BOT_LABEL[bot.botId]}</span>
+                <span className="text-sm font-medium text-text-main">
+                  {BOT_LABEL[bot.botId]}
+                </span>
                 {active && (
                   <span className="rounded-full bg-tech-cyan/15 px-2 py-0.5 text-[10px] font-bold text-tech-cyan">
                     最新出牌
@@ -69,9 +71,16 @@ export function BotSeats({
                 ))}
               </div>
             ) : (
-              <div className="flex min-h-10 items-center gap-1" aria-hidden="true">
+              <div
+                className="flex min-h-10 items-center gap-1"
+                aria-hidden="true"
+              >
                 {Array.from({ length: Math.min(bot.remaining, 6) }, (_, i) => (
-                  <PlayingCard key={`back-${i}`} faceDown className="!h-10 !w-7" />
+                  <PlayingCard
+                    key={`back-${i}`}
+                    faceDown
+                    className="!h-10 !w-7"
+                  />
                 ))}
               </div>
             )}

@@ -37,8 +37,10 @@ export function toPlayerStatsView(dto: PlayerStatsDto): PlayerStatsView {
     winCount: dto.win_count,
     loseCount: dto.lose_count,
     drawCount: dto.draw_count,
-    winRateText: dto.total_games === 0 ? '—' : `${(dto.win_rate * 100).toFixed(1)}%`,
-    winRatePercent: dto.total_games === 0 ? null : Number((dto.win_rate * 100).toFixed(1)),
+    winRateText:
+      dto.total_games === 0 ? '—' : `${(dto.win_rate * 100).toFixed(1)}%`,
+    winRatePercent:
+      dto.total_games === 0 ? null : Number((dto.win_rate * 100).toFixed(1)),
   };
 }
 

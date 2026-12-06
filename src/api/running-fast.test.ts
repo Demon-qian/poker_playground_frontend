@@ -40,7 +40,11 @@ const finishedDto: RunningFastStateView = {
 describe('toRunningFastView（DTO→视图模型映射）', () => {
   it('玩家回合：table 透传且 kind 映射为展示文案', () => {
     const view = toRunningFastView(playingDto);
-    expect(view.table).toEqual({ seat: 'bot-1', cards: playingDto.table!.cards, kindLabel: '单张' });
+    expect(view.table).toEqual({
+      seat: 'bot-1',
+      cards: playingDto.table!.cards,
+      kindLabel: '单张',
+    });
   });
 
   it('10 种牌型文案映射齐全（kind→kindLabel，UI 不自行解释 kind）', () => {
@@ -69,7 +73,10 @@ describe('toRunningFastView（DTO→视图模型映射）', () => {
       '飞机带单',
     ];
     kinds.forEach((kind, i) => {
-      const view = toRunningFastView({ ...playingDto, table: { ...playingDto.table!, kind } });
+      const view = toRunningFastView({
+        ...playingDto,
+        table: { ...playingDto.table!, kind },
+      });
       expect(view.table?.kindLabel).toBe(labels[i]);
     });
   });
@@ -96,7 +103,11 @@ describe('toRunningFastView（DTO→视图模型映射）', () => {
 
   it('终局防御（P1-4 前端口径）：result 非 win/lose 脏值降级 null（UI 兜底），revealedHands 缺省归一化为空数组', () => {
     // result / revealedHands 双缺失
-    const dirty: RunningFastStateView = { ...finishedDto, result: null, revealedHands: null };
+    const dirty: RunningFastStateView = {
+      ...finishedDto,
+      result: null,
+      revealedHands: null,
+    };
     const view = toRunningFastView(dirty);
     expect(view.result).toBeNull();
     expect(view.revealedHands).toEqual({ 'bot-1': [], 'bot-2': [] });
@@ -106,11 +117,16 @@ describe('toRunningFastView（DTO→视图模型映射）', () => {
     const dirty2 = {
       ...finishedDto,
       result: 'draw' as unknown as RunningFastStateView['result'],
-      revealedHands: { 'bot-1': [{ rank: 'A', suit: 'S' }] } as RunningFastStateView['revealedHands'],
+      revealedHands: {
+        'bot-1': [{ rank: 'A', suit: 'S' }],
+      } as RunningFastStateView['revealedHands'],
     };
     const view2 = toRunningFastView(dirty2);
     expect(view2.result).toBeNull();
-    expect(view2.revealedHands).toEqual({ 'bot-1': [{ rank: 'A', suit: 'S' }], 'bot-2': [] });
+    expect(view2.revealedHands).toEqual({
+      'bot-1': [{ rank: 'A', suit: 'S' }],
+      'bot-2': [],
+    });
   });
 
   it('table 为 null（开局尚无人出牌）时原样透传，freeTurn 语义透传', () => {

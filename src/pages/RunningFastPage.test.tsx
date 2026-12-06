@@ -1,8 +1,17 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/http';
-import { startRunningFastSession, submitRunningFastAction } from '@/api/running-fast';
+import {
+  startRunningFastSession,
+  submitRunningFastAction,
+} from '@/api/running-fast';
 import type { RunningFastStateView } from '@/api/running-fast';
 import { RunningFastPage } from './RunningFastPage';
 
@@ -117,9 +126,15 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
     vi.mocked(startRunningFastSession).mockResolvedValue(playingState('s-1'));
     renderPage();
     await startToPlaying();
-    expect(screen.getByTestId('free-turn-hint').textContent).toContain('必须出牌');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '过牌' }).disabled).toBe(true);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '出牌' }).disabled).toBe(true);
+    expect(screen.getByTestId('free-turn-hint').textContent).toContain(
+      '必须出牌',
+    );
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: '过牌' }).disabled,
+    ).toBe(true);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: '出牌' }).disabled,
+    ).toBe(true);
     // 手牌按钮 aria-label 带花色名（P1-5 a11y）
     expect(screen.getByRole('button', { name: '选 黑桃3' })).toBeTruthy();
   });
@@ -146,7 +161,10 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
     await waitFor(() => {
       expect(screen.queryByRole('alert')).toBeNull();
       expect(screen.getByRole('button', { name: '选 黑桃3' })).toBeTruthy();
-      expect(screen.getByRole<HTMLButtonElement>('button', { name: '出牌' }).disabled).toBe(true);
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', { name: '出牌' })
+          .disabled,
+      ).toBe(true);
     });
   });
 
@@ -154,7 +172,9 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
     vi.mocked(startRunningFastSession)
       .mockResolvedValueOnce(playingState('s-1'))
       .mockResolvedValueOnce(playingState('s-2'));
-    vi.mocked(submitRunningFastAction).mockRejectedValue(new ApiError('对局不存在', 404));
+    vi.mocked(submitRunningFastAction).mockRejectedValue(
+      new ApiError('对局不存在', 404),
+    );
     renderPage();
     await startToPlaying();
     fireEvent.click(screen.getByRole('button', { name: '选 黑桃3' }));
@@ -190,7 +210,9 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
     expect(screen.getByRole('img', { name: '黑桃A' })).toBeTruthy();
     expect(screen.getByRole('img', { name: '梅花Q' })).toBeTruthy();
     // 手牌为 0：终局文案而非「等待发牌…」
-    expect(screen.getByTestId('hand-empty-hint').textContent).toBe('手牌已出完');
+    expect(screen.getByTestId('hand-empty-hint').textContent).toBe(
+      '手牌已出完',
+    );
     // 再来一局：reset + start（第二次开局请求），回到新对局
     fireEvent.click(screen.getByRole('button', { name: '再来一局' }));
     await screen.findByTestId('player-hand-count');
@@ -199,7 +221,9 @@ describe('RunningFastPage（跑得快关键流程组件测试）', () => {
   });
 
   it('自由出牌权且桌面有牌：标注「上轮桌面」，弱化展示避免误读为压制目标', async () => {
-    vi.mocked(startRunningFastSession).mockResolvedValue(freeTurnAfterPlay('s-1'));
+    vi.mocked(startRunningFastSession).mockResolvedValue(
+      freeTurnAfterPlay('s-1'),
+    );
     renderPage();
     await startToPlaying();
     const table = screen.getByTestId('table-area');

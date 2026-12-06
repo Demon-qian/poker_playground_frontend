@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/http';
@@ -24,7 +30,12 @@ vi.mock('@/api/auth', () => ({
   invalidateAuthSession: vi.fn(),
 }));
 
-import { bootstrapAuth, clearSession, deleteAccount, loginWithCredentials } from '@/api/auth';
+import {
+  bootstrapAuth,
+  clearSession,
+  deleteAccount,
+  loginWithCredentials,
+} from '@/api/auth';
 
 function renderLoginPage() {
   return render(
@@ -42,7 +53,9 @@ describe('LoginPage（登录表单 UI 分支）', () => {
 
   beforeEach(() => {
     vi.mocked(bootstrapAuth).mockResolvedValue(guestSession);
-    vi.mocked(loginWithCredentials).mockRejectedValue(new ApiError('用户名或密码错误', 401));
+    vi.mocked(loginWithCredentials).mockRejectedValue(
+      new ApiError('用户名或密码错误', 401),
+    );
   });
 
   it('登录失败时展示后端错误信息', async () => {
@@ -50,8 +63,12 @@ describe('LoginPage（登录表单 UI 分支）', () => {
     // 等游客身份就绪（LoginPage 依赖 useAuth）
     await screen.findByText(/游客身份/);
 
-    fireEvent.change(screen.getByLabelText('用户名'), { target: { value: 'alice' } });
-    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'wrong' } });
+    fireEvent.change(screen.getByLabelText('用户名'), {
+      target: { value: 'alice' },
+    });
+    fireEvent.change(screen.getByLabelText('密码'), {
+      target: { value: 'wrong' },
+    });
     fireEvent.click(screen.getByRole('button', { name: '登录' }));
 
     const alert = await screen.findByRole('alert');

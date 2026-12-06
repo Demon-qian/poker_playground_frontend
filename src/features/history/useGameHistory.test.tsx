@@ -14,7 +14,11 @@ vi.mock('@/api/game-records', async (importOriginal) => {
   };
 });
 
-const dto = (id: number, gameType = 'blackjack', result = 'win'): GameRecordDto => ({
+const dto = (
+  id: number,
+  gameType = 'blackjack',
+  result = 'win',
+): GameRecordDto => ({
   id,
   sessionId: `session-${id}`,
   gameType,
@@ -25,7 +29,10 @@ const dto = (id: number, gameType = 'blackjack', result = 'win'): GameRecordDto 
   createdAt: '2026-11-29T08:01:00.000Z',
 });
 
-const page = (ids: number[], nextCursor: number | null): GameRecordsPageDto => ({
+const page = (
+  ids: number[],
+  nextCursor: number | null,
+): GameRecordsPageDto => ({
   items: ids.map((id) => dto(id)),
   next_cursor: nextCursor,
 });
@@ -130,7 +137,9 @@ describe('useGameHistory（游标分页状态机）', () => {
   it('追加失败 retry：保留已加载列表按游标重拉当前页，不重复首屏（2026-11-29 整改）', async () => {
     vi.mocked(listGameRecords)
       .mockResolvedValueOnce(page([1, 2], 2))
-      .mockRejectedValueOnce(new ApiError('网络异常，请检查后端服务是否可用', 0))
+      .mockRejectedValueOnce(
+        new ApiError('网络异常，请检查后端服务是否可用', 0),
+      )
       .mockResolvedValueOnce(page([3, 4], 4));
     const { result } = renderHook(() => useGameHistory());
     await act(async () => {});
@@ -202,7 +211,9 @@ describe('useGameHistory（游标分页状态机）', () => {
 
   it('加载失败：写入结构化错误，retry 重拉首屏恢复', async () => {
     vi.mocked(listGameRecords)
-      .mockRejectedValueOnce(new ApiError('网络异常，请检查后端服务是否可用', 0))
+      .mockRejectedValueOnce(
+        new ApiError('网络异常，请检查后端服务是否可用', 0),
+      )
       .mockResolvedValueOnce(page([1], null));
     const { result } = renderHook(() => useGameHistory());
     await act(async () => {});

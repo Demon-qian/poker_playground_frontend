@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/http';
@@ -138,8 +144,12 @@ describe('BlackjackPage（21 点关键流程组件测试）', () => {
     await startToPlaying();
     vi.mocked(playBlackjackAction).mockReturnValue(d.promise);
     fireEvent.click(screen.getByRole('button', { name: '停牌' }));
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '要牌' }).disabled).toBe(true);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '停牌' }).disabled).toBe(true);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: '要牌' }).disabled,
+    ).toBe(true);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: '停牌' }).disabled,
+    ).toBe(true);
     d.resolve(finishedState('s-1'));
     await waitFor(() => {
       expect(screen.getByTestId('blackjack-result')).toBeTruthy();
@@ -150,7 +160,9 @@ describe('BlackjackPage（21 点关键流程组件测试）', () => {
     vi.mocked(startBlackjackSession)
       .mockResolvedValueOnce(playingState('s-1'))
       .mockResolvedValueOnce(playingState('s-2'));
-    vi.mocked(playBlackjackAction).mockRejectedValue(new ApiError('对局不存在', 404));
+    vi.mocked(playBlackjackAction).mockRejectedValue(
+      new ApiError('对局不存在', 404),
+    );
     renderPage();
     await startToPlaying();
     fireEvent.click(screen.getByRole('button', { name: '要牌' }));

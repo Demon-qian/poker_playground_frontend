@@ -67,7 +67,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-panel px-4 py-2.5 md:px-6">
           {/* 窄屏品牌 + 水平导航（侧栏隐藏时显示） */}
           <div className="flex items-center gap-3 md:hidden">
-            <Link to="/" className="font-display text-sm font-bold text-tech-cyan">
+            <Link
+              to="/"
+              className="font-display text-sm font-bold text-tech-cyan"
+            >
               POKER PLAYGROUND
             </Link>
             {NAV_ITEMS.map(({ to, label: itemLabel }) => (

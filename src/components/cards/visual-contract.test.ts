@@ -10,7 +10,10 @@ import { describe, expect, it } from 'vitest';
 import playingCardSource from './PlayingCard.tsx?raw';
 
 // vitest 以仓库根（frontend/）为 cwd；import.meta.url 在 vitest 模块管道中非 file 协议，不能用
-const cssSource = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf-8');
+const cssSource = readFileSync(
+  resolve(process.cwd(), 'src/index.css'),
+  'utf-8',
+);
 
 describe('牌桌与扑克牌视觉契约（第七阶段）', () => {
   it('index.css：全息数字桌——table-green token 已退场，牌桌霓虹与牌面工具类存在', () => {

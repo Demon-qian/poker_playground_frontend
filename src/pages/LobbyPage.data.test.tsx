@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/http';
@@ -89,7 +95,10 @@ describe('LobbyPage（数据区块三态与身份切换）', () => {
   it('身份切换（player.id 1→2）：记录与统计重新拉取，旧数据不残留', async () => {
     vi.mocked(listGameRecords)
       .mockResolvedValueOnce({ items: [recordDto(101)], next_cursor: null })
-      .mockResolvedValueOnce({ items: [recordDto(202, 'lose')], next_cursor: null });
+      .mockResolvedValueOnce({
+        items: [recordDto(202, 'lose')],
+        next_cursor: null,
+      });
     vi.mocked(listPlayerStats).mockResolvedValue([statsDto]);
     const { rerender } = renderLobby(1);
     // 玩家 1 的旧数据落地
@@ -125,13 +134,17 @@ describe('LobbyPage（数据区块三态与身份切换）', () => {
     await waitFor(() => {
       expect(screen.getByText('记录加载中…')).toBeTruthy();
     });
-    expect(screen.queryByText('暂无对局记录，选一款游戏开始你的第一局吧')).toBeNull();
+    expect(
+      screen.queryByText('暂无对局记录，选一款游戏开始你的第一局吧'),
+    ).toBeNull();
     expect(screen.queryByText('暂无对局数据')).toBeNull();
   });
 
   it('失败：展示「加载失败」+ 重试按钮（不静默吞成空态），重试成功恢复列表', async () => {
     vi.mocked(listGameRecords)
-      .mockRejectedValueOnce(new ApiError('网络异常，请检查后端服务是否可用', 0))
+      .mockRejectedValueOnce(
+        new ApiError('网络异常，请检查后端服务是否可用', 0),
+      )
       .mockResolvedValueOnce({
         items: [recordDto(1), recordDto(2, 'lose')],
         next_cursor: null,
@@ -140,7 +153,9 @@ describe('LobbyPage（数据区块三态与身份切换）', () => {
     renderLobby(1);
     const alert = await screen.findByText('加载失败');
     expect(alert).toBeTruthy();
-    expect(screen.queryByText('暂无对局记录，选一款游戏开始你的第一局吧')).toBeNull();
+    expect(
+      screen.queryByText('暂无对局记录，选一款游戏开始你的第一局吧'),
+    ).toBeNull();
     // 重试成功 → 错误消失、记录恢复（失败/胜利徽标；快速开始卡片为 Link 不受数据影响）
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     await waitFor(() => {

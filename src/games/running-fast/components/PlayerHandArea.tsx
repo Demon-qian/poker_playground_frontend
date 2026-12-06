@@ -47,7 +47,9 @@ export function PlayerHandArea({
               aria-label={isSelected ? `取消选 ${name}` : `选 ${name}`}
               onClick={() => onToggle(key)}
               className={`rounded-md transition-transform duration-150 ${
-                isSelected ? '-translate-y-3 ring-2 ring-tech-cyan' : 'hover:-translate-y-1'
+                isSelected
+                  ? '-translate-y-3 ring-2 ring-tech-cyan'
+                  : 'hover:-translate-y-1'
               }`}
             >
               <PlayingCard rank={card.rank} suit={card.suit} />
@@ -55,7 +57,10 @@ export function PlayerHandArea({
           );
         })}
         {cards.length === 0 && (
-          <span className="text-sm text-text-sub/70" data-testid="hand-empty-hint">
+          <span
+            className="text-sm text-text-sub/70"
+            data-testid="hand-empty-hint"
+          >
             {finished ? '手牌已出完' : '等待发牌…'}
           </span>
         )}

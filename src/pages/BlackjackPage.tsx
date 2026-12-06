@@ -35,7 +35,9 @@ function BlackjackGamePanel({ nickname }: { nickname: string }) {
 
       {phase === 'idle' && (
         <section className="poker-table flex flex-col items-center justify-center gap-4 px-6 py-16">
-          <p className="text-sm text-white/80">挑战庄家，尽量接近 21 点而不爆牌</p>
+          <p className="text-sm text-white/80">
+            挑战庄家，尽量接近 21 点而不爆牌
+          </p>
           <button
             onClick={() => void start()}
             disabled={busy}
@@ -72,11 +74,19 @@ function BlackjackGamePanel({ nickname }: { nickname: string }) {
               BLACKJACK 21
               <span className="h-px w-16 bg-white/15" />
             </div>
-            <HandArea label="你" score={state.playerScore} cards={state.playerHand} />
+            <HandArea
+              label="你"
+              score={state.playerScore}
+              cards={state.playerHand}
+            />
           </section>
 
           {state.status === 'player_turn' ? (
-            <ActionBar busy={busy} onHit={() => void act('hit')} onStand={() => void act('stand')} />
+            <ActionBar
+              busy={busy}
+              onHit={() => void act('hit')}
+              onStand={() => void act('stand')}
+            />
           ) : state.result ? (
             <ResultBanner
               result={state.result}
@@ -90,7 +100,10 @@ function BlackjackGamePanel({ nickname }: { nickname: string }) {
             /* 终局脏 DTO 兜底（2026-11-29 整改）：finished 但 result 缺失时
                给出唯一出口，页面不再「既无操作栏也无结算横幅」卡死 */
             <div className="flex flex-col items-center gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 px-4 py-3">
-              <p className="text-sm font-medium text-status-warning" role="status">
+              <p
+                className="text-sm font-medium text-status-warning"
+                role="status"
+              >
                 本局结算数据异常，请重新开局
               </p>
               <button
@@ -142,7 +155,10 @@ export function BlackjackPage() {
           {isGuest && '（游客）'}
         </span>
       </div>
-      <BlackjackGamePanel key={player?.id ?? 0} nickname={player?.nickname ?? '玩家'} />
+      <BlackjackGamePanel
+        key={player?.id ?? 0}
+        nickname={player?.nickname ?? '玩家'}
+      />
     </div>
   );
 }

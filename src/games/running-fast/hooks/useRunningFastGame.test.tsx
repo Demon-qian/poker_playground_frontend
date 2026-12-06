@@ -1,8 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/http';
-import { startRunningFastSession, submitRunningFastAction } from '@/api/running-fast';
-import type { RunningFastAction, RunningFastStateView } from '@/api/running-fast';
+import {
+  startRunningFastSession,
+  submitRunningFastAction,
+} from '@/api/running-fast';
+import type {
+  RunningFastAction,
+  RunningFastStateView,
+} from '@/api/running-fast';
 import { useRunningFastGame } from './useRunningFastGame';
 
 vi.mock('@/api/running-fast', () => ({
@@ -87,7 +93,9 @@ describe('useRunningFastGame', () => {
   });
 
   it('start 失败：写入结构化错误（保留 status），不产生 state', async () => {
-    vi.mocked(startRunningFastSession).mockRejectedValue(new ApiError('未登录', 401));
+    vi.mocked(startRunningFastSession).mockRejectedValue(
+      new ApiError('未登录', 401),
+    );
     const { result } = renderHook(() => useRunningFastGame());
     await act(async () => {
       await result.current.start();
@@ -112,7 +120,11 @@ describe('useRunningFastGame', () => {
     await act(async () => {
       await result.current.act(action);
     });
-    expect(submitRunningFastAction).toHaveBeenCalledWith('s-1', action, expect.anything());
+    expect(submitRunningFastAction).toHaveBeenCalledWith(
+      's-1',
+      action,
+      expect.anything(),
+    );
     expect(result.current.phase).toBe('playing');
     expect(result.current.state?.table?.seat).toBe('bot-1');
     expect(result.current.busy).toBe(false);
@@ -128,7 +140,11 @@ describe('useRunningFastGame', () => {
     await act(async () => {
       await result.current.act({ type: 'pass' });
     });
-    expect(submitRunningFastAction).toHaveBeenCalledWith('s-1', { type: 'pass' }, expect.anything());
+    expect(submitRunningFastAction).toHaveBeenCalledWith(
+      's-1',
+      { type: 'pass' },
+      expect.anything(),
+    );
     expect(result.current.phase).toBe('playing');
   });
 
@@ -146,7 +162,10 @@ describe('useRunningFastGame', () => {
     expect(startRunningFastSession).toHaveBeenCalledTimes(1);
     vi.mocked(submitRunningFastAction).mockResolvedValue(finishedState('s-1'));
     await act(async () => {
-      await result.current.act({ type: 'play', cards: [{ rank: '2', suit: 'H' }] });
+      await result.current.act({
+        type: 'play',
+        cards: [{ rank: '2', suit: 'H' }],
+      });
     });
     expect(result.current.phase).toBe('settled');
     await act(async () => {
@@ -178,7 +197,10 @@ describe('useRunningFastGame', () => {
     });
     expect(result.current.busy).toBe(true);
     act(() => {
-      void result.current.act({ type: 'play', cards: [{ rank: '2', suit: 'H' }] });
+      void result.current.act({
+        type: 'play',
+        cards: [{ rank: '2', suit: 'H' }],
+      });
     });
     await act(async () => {
       d.resolve(pressedState('s-1'));
@@ -233,11 +255,19 @@ describe('useRunningFastGame', () => {
     await act(async () => {
       await result.current.start();
     });
-    vi.mocked(submitRunningFastAction).mockRejectedValue(new ApiError('压不起桌面牌型', 400));
+    vi.mocked(submitRunningFastAction).mockRejectedValue(
+      new ApiError('压不起桌面牌型', 400),
+    );
     await act(async () => {
-      await result.current.act({ type: 'play', cards: [{ rank: '3', suit: 'S' }] });
+      await result.current.act({
+        type: 'play',
+        cards: [{ rank: '3', suit: 'S' }],
+      });
     });
-    expect(result.current.error).toEqual({ message: '压不起桌面牌型', status: 400 });
+    expect(result.current.error).toEqual({
+      message: '压不起桌面牌型',
+      status: 400,
+    });
     expect(result.current.phase).toBe('playing');
     expect(result.current.state?.sessionId).toBe('s-1');
     expect(result.current.busy).toBe(false);
@@ -249,13 +279,18 @@ describe('useRunningFastGame', () => {
     await act(async () => {
       await result.current.start();
     });
-    vi.mocked(submitRunningFastAction).mockRejectedValue(new ApiError('会话不存在', 404));
+    vi.mocked(submitRunningFastAction).mockRejectedValue(
+      new ApiError('会话不存在', 404),
+    );
     await act(async () => {
       await result.current.act({ type: 'pass' });
     });
     expect(result.current.state).toBeNull();
     expect(result.current.phase).toBe('idle');
-    expect(result.current.error).toEqual({ message: '会话不存在', status: 404 });
+    expect(result.current.error).toEqual({
+      message: '会话不存在',
+      status: 404,
+    });
     expect(result.current.busy).toBe(false);
   });
 
@@ -267,7 +302,10 @@ describe('useRunningFastGame', () => {
     });
     vi.mocked(submitRunningFastAction).mockResolvedValue(finishedState('s-1'));
     await act(async () => {
-      await result.current.act({ type: 'play', cards: [{ rank: '2', suit: 'H' }] });
+      await result.current.act({
+        type: 'play',
+        cards: [{ rank: '2', suit: 'H' }],
+      });
     });
     expect(result.current.phase).toBe('settled');
     await act(async () => {

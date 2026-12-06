@@ -62,7 +62,10 @@ export function formatRecordTime(iso: string): string {
 }
 
 /** 对局时长（秒，向下取整）；时间非法时返回 null */
-export function formatDuration(startedAt: string, endedAt: string): string | null {
+export function formatDuration(
+  startedAt: string,
+  endedAt: string,
+): string | null {
   const start = new Date(startedAt).getTime();
   const end = new Date(endedAt).getTime();
   if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
@@ -82,7 +85,9 @@ export interface GameRecordView {
 
 export function toGameRecordView(dto: GameRecordDto): GameRecordView {
   const kind: RecordResultKind =
-    dto.result === 'win' || dto.result === 'lose' || dto.result === 'draw' ? dto.result : 'unknown';
+    dto.result === 'win' || dto.result === 'lose' || dto.result === 'draw'
+      ? dto.result
+      : 'unknown';
   return {
     id: dto.id,
     gameType: dto.gameType,
@@ -108,8 +113,11 @@ export function listGameRecords(
 ): Promise<GameRecordsPageDto> {
   const params = new URLSearchParams();
   if (query.gameType) params.set('game_type', query.gameType);
-  if (query.beforeId !== undefined) params.set('before_id', String(query.beforeId));
+  if (query.beforeId !== undefined)
+    params.set('before_id', String(query.beforeId));
   if (query.limit !== undefined) params.set('limit', String(query.limit));
   const qs = params.toString();
-  return apiFetch<GameRecordsPageDto>(`/game-records${qs ? `?${qs}` : ''}`, { signal: opts.signal });
+  return apiFetch<GameRecordsPageDto>(`/game-records${qs ? `?${qs}` : ''}`, {
+    signal: opts.signal,
+  });
 }

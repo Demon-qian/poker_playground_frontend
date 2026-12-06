@@ -31,7 +31,10 @@ npm run dev   # http://localhost:5173
 
 ```bash
 npm run build     # 类型检查 + 构建
-npm run lint      # ESLint 静态检查（typescript-eslint 类型感知）
+npm run lint      # ESLint 静态检查（typescript-eslint 类型感知，--max-warnings 0 强制零警告）
+npm run lint:fix  # ESLint 自动修复
+npm run format    # Prettier 格式化（src/**/*.{ts,tsx,css} + index.html）
+npm run format:check # Prettier 风格检查
 npm run test      # Vitest（单测 hooks/工具/api 层 + 少量组件级 UI 分支测试）
 npm run preview   # 预览构建产物
 ```

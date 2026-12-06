@@ -118,7 +118,10 @@ export function loginAccount(
   });
 }
 
-function applySession(resp: AuthResponse, credentials: StoredCredentials): AuthSession {
+function applySession(
+  resp: AuthResponse,
+  credentials: StoredCredentials,
+): AuthSession {
   const session: AuthSession = {
     ...credentials,
     accessToken: resp.access_token,
@@ -155,7 +158,10 @@ export function invalidateAuthSession(): void {
 
 // ---- 手动注册 / 登录（登录注册页用；成功后覆盖本地会话，游客战绩不合并，首期接受） ----
 
-export function loginWithCredentials(username: string, password: string): Promise<AuthSession> {
+export function loginWithCredentials(
+  username: string,
+  password: string,
+): Promise<AuthSession> {
   const trimmed = username.trim();
   return loginAccount(trimmed, password).then((resp) =>
     applySession(resp, { username: trimmed, password, isGuest: false }),
@@ -191,9 +197,11 @@ function newGuestCredentials(): StoredCredentials {
 /** 注册新游客：必须生成全新的 guest_<uuid>，禁止复用旧 username（注册冲突） */
 export function registerGuest(): Promise<AuthSession> {
   const credentials = newGuestCredentials();
-  return registerAccount(credentials.username, credentials.password, '游客').then((resp) =>
-    applySession(resp, credentials),
-  );
+  return registerAccount(
+    credentials.username,
+    credentials.password,
+    '游客',
+  ).then((resp) => applySession(resp, credentials));
 }
 
 // ---- 启动流程（决策 2）：有未过期 token 直接用 → 过期静默重登 → 游客失效重注册 → 无凭据注册新游客 ----

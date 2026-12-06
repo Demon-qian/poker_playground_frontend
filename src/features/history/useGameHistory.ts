@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { listGameRecords, toGameRecordView, toGameTypeParam } from '@/api/game-records';
+import {
+  listGameRecords,
+  toGameRecordView,
+  toGameTypeParam,
+} from '@/api/game-records';
 import type { GameRecordView, HistoryGameFilter } from '@/api/game-records';
 import { ApiError } from '@/api/http';
 
@@ -67,62 +71,83 @@ export function useGameHistory() {
    * - 挂载首拉：初始 state 即 loading=true / error=null，无需设置；
    * - setFilter / retry / loadMore 均为事件回调，回调内 setState 合规。
    */
-  const fetchPage = useCallback(async (cursor: number | null, append: boolean) => {
-    if (busyEpochRef.current !== null) return;
-    const epoch = epochRef.current;
-    busyEpochRef.current = epoch;
-    const controller = new AbortController();
-    controllerRef.current = controller;
-    try {
-      const page = await listGameRecords(
-        { gameType: toGameTypeParam(filterRef.current), beforeId: cursor ?? undefined, limit: 20 },
-        { signal: controller.signal },
-      );
-      if (disposedRef.current || controller.signal.aborted || epoch !== epochRef.current) return;
-      const views = page.items.map(toGameRecordView);
-      setItems((prev) => (append ? [...prev, ...views] : views));
-      nextCursorRef.current = page.next_cursor;
-      setNextCursor(page.next_cursor);
-    } catch (e) {
-      if (disposedRef.current || controller.signal.aborted || epoch !== epochRef.current) return;
-      setError({
-        message: e instanceof ApiError ? e.message : '加载历史记录失败，请稍后重试',
-        cursor,
-        append,
-      });
-    } finally {
-      // 只清理自己那一代：controller 引用仍是自己才置 null（不覆盖新请求的）；
-      // 锁同理（代次已推进说明自己已被作废，不得清掉新请求的锁）
-      if (controllerRef.current === controller) controllerRef.current = null;
-      if (busyEpochRef.current === epoch) busyEpochRef.current = null;
-      if (!disposedRef.current && !controller.signal.aborted) {
-        if (append) {
-          setLoadingMore(false);
-        } else {
-          setLoading(false);
+  const fetchPage = useCallback(
+    async (cursor: number | null, append: boolean) => {
+      if (busyEpochRef.current !== null) return;
+      const epoch = epochRef.current;
+      busyEpochRef.current = epoch;
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      try {
+        const page = await listGameRecords(
+          {
+            gameType: toGameTypeParam(filterRef.current),
+            beforeId: cursor ?? undefined,
+            limit: 20,
+          },
+          { signal: controller.signal },
+        );
+        if (
+          disposedRef.current ||
+          controller.signal.aborted ||
+          epoch !== epochRef.current
+        )
+          return;
+        const views = page.items.map(toGameRecordView);
+        setItems((prev) => (append ? [...prev, ...views] : views));
+        nextCursorRef.current = page.next_cursor;
+        setNextCursor(page.next_cursor);
+      } catch (e) {
+        if (
+          disposedRef.current ||
+          controller.signal.aborted ||
+          epoch !== epochRef.current
+        )
+          return;
+        setError({
+          message:
+            e instanceof ApiError ? e.message : '加载历史记录失败，请稍后重试',
+          cursor,
+          append,
+        });
+      } finally {
+        // 只清理自己那一代：controller 引用仍是自己才置 null（不覆盖新请求的）；
+        // 锁同理（代次已推进说明自己已被作废，不得清掉新请求的锁）
+        if (controllerRef.current === controller) controllerRef.current = null;
+        if (busyEpochRef.current === epoch) busyEpochRef.current = null;
+        if (!disposedRef.current && !controller.signal.aborted) {
+          if (append) {
+            setLoadingMore(false);
+          } else {
+            setLoading(false);
+          }
         }
       }
-    }
-  }, []);
+    },
+    [],
+  );
 
   /** 筛选切换：代次 +1 使进行中的旧请求作废，重置列表后拉新首屏 */
-  const setFilter = useCallback((next: HistoryGameFilter) => {
-    if (filterRef.current === next) return;
-    filterRef.current = next;
-    epochRef.current += 1;
-    controllerRef.current?.abort();
-    controllerRef.current = null;
-    busyEpochRef.current = null;
-    // 追加进行中切筛选：复位 loadingMore，否则新首屏完成后按钮永久禁用（2026-11-29 整改）
-    setLoadingMore(false);
-    setFilterState(next);
-    nextCursorRef.current = null;
-    setNextCursor(null);
-    setItems([]);
-    setError(null);
-    setLoading(true);
-    void fetchPage(null, false);
-  }, [fetchPage]);
+  const setFilter = useCallback(
+    (next: HistoryGameFilter) => {
+      if (filterRef.current === next) return;
+      filterRef.current = next;
+      epochRef.current += 1;
+      controllerRef.current?.abort();
+      controllerRef.current = null;
+      busyEpochRef.current = null;
+      // 追加进行中切筛选：复位 loadingMore，否则新首屏完成后按钮永久禁用（2026-11-29 整改）
+      setLoadingMore(false);
+      setFilterState(next);
+      nextCursorRef.current = null;
+      setNextCursor(null);
+      setItems([]);
+      setError(null);
+      setLoading(true);
+      void fetchPage(null, false);
+    },
+    [fetchPage],
+  );
 
   // 首次挂载拉取首屏（初始 state 已是 loading=true / error=null，
   // fetchPage 同步段不再 setState，避免 effect 内同步 setState 触发级联渲染）
@@ -153,5 +178,15 @@ export function useGameHistory() {
     void fetchPage(null, false);
   }, [error, fetchPage]);
 
-  return { items, nextCursor, filter, loading, loadingMore, error, setFilter, loadMore, retry };
+  return {
+    items,
+    nextCursor,
+    filter,
+    loading,
+    loadingMore,
+    error,
+    setFilter,
+    loadMore,
+    retry,
+  };
 }

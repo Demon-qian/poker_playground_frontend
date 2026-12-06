@@ -37,7 +37,11 @@ describe('toBlackjackView（DTO→视图模型映射）', () => {
   });
 
   it('玩家回合：dealerScore / result 不暴露（恒为 null，即使 DTO 携带脏值）', () => {
-    const dirty: BlackjackStateView = { ...playingDto, dealerScore: 99, result: 'lose' };
+    const dirty: BlackjackStateView = {
+      ...playingDto,
+      dealerScore: 99,
+      result: 'lose',
+    };
     const view = toBlackjackView(dirty);
     expect(view.dealerScore).toBeNull();
     expect(view.result).toBeNull();

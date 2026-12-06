@@ -1,8 +1,17 @@
 import type { RunningFastView } from '@/api/running-fast';
 
-const RESULT_LABEL: Record<NonNullable<RunningFastView['result']>, { text: string; tone: string }> = {
-  win: { text: '你赢了 🎉 最先出完手牌', tone: 'border-emerald-400 bg-emerald-800/80 text-emerald-100' },
-  lose: { text: '你输了，电脑先出完了手牌', tone: 'border-red-400 bg-red-950/80 text-red-200' },
+const RESULT_LABEL: Record<
+  NonNullable<RunningFastView['result']>,
+  { text: string; tone: string }
+> = {
+  win: {
+    text: '你赢了 🎉 最先出完手牌',
+    tone: 'border-emerald-400 bg-emerald-800/80 text-emerald-100',
+  },
+  lose: {
+    text: '你输了，电脑先出完了手牌',
+    tone: 'border-red-400 bg-red-950/80 text-red-200',
+  },
 };
 
 /** 结算横幅：终局展示结果并引导再来一局（role="status" 只包结果文案） */

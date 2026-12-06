@@ -29,7 +29,9 @@ export type AuthRecoveryHandler = (phase: 1 | 2) => Promise<boolean>;
 
 let recoveryHandler: AuthRecoveryHandler | null = null;
 
-export function setAuthRecoveryHandler(handler: AuthRecoveryHandler | null): void {
+export function setAuthRecoveryHandler(
+  handler: AuthRecoveryHandler | null,
+): void {
   recoveryHandler = handler;
 }
 
@@ -161,7 +163,10 @@ export async function apiFetch<T>(
 
   const data = (await response.json().catch(() => null)) as unknown;
   if (!response.ok) {
-    throw new ApiError(toMessage(data, `请求失败（${response.status}）`), response.status);
+    throw new ApiError(
+      toMessage(data, `请求失败（${response.status}）`),
+      response.status,
+    );
   }
   // 最小形状校验：后端契约均为 JSON 对象，非 JSON（含 204 空体）不应被当合法状态传给 UI
   if (data === null || typeof data !== 'object') {

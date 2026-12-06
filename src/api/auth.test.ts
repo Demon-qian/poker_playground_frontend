@@ -6,7 +6,14 @@ import {
   resetRecoveryStateForTests,
   setAccessToken,
 } from './http';
-import { bootstrapAuth, clearSession, deleteAccount, invalidateAuthSession, loadSession, saveSession } from './auth';
+import {
+  bootstrapAuth,
+  clearSession,
+  deleteAccount,
+  invalidateAuthSession,
+  loadSession,
+  saveSession,
+} from './auth';
 import type { AuthSession } from './auth';
 
 /** 轻量 response 桩：不依赖全局 Response */
@@ -75,14 +82,23 @@ describe('401 恢复链路（api 层收口）', () => {
 
   it('无凭据首访 401 → 直接注册新游客 → 重试成功且携带新 token', async () => {
     const fetchMock = stubFetch([
-      fakeResponse({ statusCode: 401, message: '未登录' }, { ok: false, status: 401 }),
-      fakeResponse({ access_token: 'guest-token', player: playerOf('guest_new') }),
+      fakeResponse(
+        { statusCode: 401, message: '未登录' },
+        { ok: false, status: 401 },
+      ),
+      fakeResponse({
+        access_token: 'guest-token',
+        player: playerOf('guest_new'),
+      }),
       fakeResponse({ sessionId: 's-1' }),
     ]);
-    const result = await apiFetch<{ sessionId: string }>('/blackjack/sessions', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
+    const result = await apiFetch<{ sessionId: string }>(
+      '/blackjack/sessions',
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      },
+    );
     expect(result.sessionId).toBe('s-1');
     expect(fetchMock).toHaveBeenCalledTimes(3);
     // 第二次调用是注册：用户名是新 guest_<uuid>，未复用旧凭据
@@ -98,14 +114,26 @@ describe('401 恢复链路（api 层收口）', () => {
   it('有凭据 401 → 静默重登成功 → 重试携带刷新后的 token', async () => {
     presetSession();
     const fetchMock = stubFetch([
-      fakeResponse({ statusCode: 401, message: 'token 过期' }, { ok: false, status: 401 }),
-      fakeResponse({ access_token: 'fresh-token', player: playerOf('guest_old') }),
+      fakeResponse(
+        { statusCode: 401, message: 'token 过期' },
+        { ok: false, status: 401 },
+      ),
+      fakeResponse({
+        access_token: 'fresh-token',
+        player: playerOf('guest_old'),
+      }),
       fakeResponse({ sessionId: 's-1' }),
     ]);
-    await apiFetch('/blackjack/sessions', { method: 'POST', body: JSON.stringify({}) });
+    await apiFetch('/blackjack/sessions', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
     expect(fetchMock).toHaveBeenCalledTimes(3);
     // 第二次调用是登录：用的是持久化的旧凭据
-    expect(bodyOf(fetchMock.mock.calls[1])).toMatchObject({ username: 'guest_old', password: 'pw-old' });
+    expect(bodyOf(fetchMock.mock.calls[1])).toMatchObject({
+      username: 'guest_old',
+      password: 'pw-old',
+    });
     expect(authHeaderOf(fetchMock.mock.calls[2])).toBe('Bearer fresh-token');
     expect(authExpired).not.toHaveBeenCalled();
   });
@@ -113,12 +141,24 @@ describe('401 恢复链路（api 层收口）', () => {
   it('游客凭据失效 → 重登 401 → 重注册全新游客（新 uuid）→ 重试成功', async () => {
     presetSession({ username: 'guest_old' });
     const fetchMock = stubFetch([
-      fakeResponse({ statusCode: 401, message: 'token 过期' }, { ok: false, status: 401 }),
-      fakeResponse({ statusCode: 401, message: '凭据失效' }, { ok: false, status: 401 }),
-      fakeResponse({ access_token: 'reborn-token', player: playerOf('guest_reborn') }),
+      fakeResponse(
+        { statusCode: 401, message: 'token 过期' },
+        { ok: false, status: 401 },
+      ),
+      fakeResponse(
+        { statusCode: 401, message: '凭据失效' },
+        { ok: false, status: 401 },
+      ),
+      fakeResponse({
+        access_token: 'reborn-token',
+        player: playerOf('guest_reborn'),
+      }),
       fakeResponse({ sessionId: 's-1' }),
     ]);
-    await apiFetch('/blackjack/sessions', { method: 'POST', body: JSON.stringify({}) });
+    await apiFetch('/blackjack/sessions', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
     expect(fetchMock).toHaveBeenCalledTimes(4);
     const newUsername = String(bodyOf(fetchMock.mock.calls[2]).username);
     expect(newUsername).toMatch(/^guest_/);
@@ -129,8 +169,14 @@ describe('401 恢复链路（api 层收口）', () => {
   it('正式账号凭据失效 → 不重注册，emit auth:expired 并抛 401', async () => {
     presetSession({ isGuest: false, username: 'alice', password: 'secret' });
     const fetchMock = stubFetch([
-      fakeResponse({ statusCode: 401, message: 'token 过期' }, { ok: false, status: 401 }),
-      fakeResponse({ statusCode: 401, message: '凭据失效' }, { ok: false, status: 401 }),
+      fakeResponse(
+        { statusCode: 401, message: 'token 过期' },
+        { ok: false, status: 401 },
+      ),
+      fakeResponse(
+        { statusCode: 401, message: '凭据失效' },
+        { ok: false, status: 401 },
+      ),
     ]);
     const err = await apiFetch('/blackjack/sessions', {
       method: 'POST',
@@ -146,7 +192,10 @@ describe('401 恢复链路（api 层收口）', () => {
 
   it('auth 接口自身 401 跳过拦截（防递归）', async () => {
     const fetchMock = stubFetch([
-      fakeResponse({ statusCode: 401, message: '用户名或密码错误' }, { ok: false, status: 401 }),
+      fakeResponse(
+        { statusCode: 401, message: '用户名或密码错误' },
+        { ok: false, status: 401 },
+      ),
     ]);
     const err = await apiFetch('/auth/login', {
       method: 'POST',
@@ -163,19 +212,30 @@ describe('401 恢复链路（api 层收口）', () => {
     const fetchMock = stubFetch([
       fakeResponse({ statusCode: 401 }, { ok: false, status: 401 }),
       fakeResponse({ statusCode: 401 }, { ok: false, status: 401 }),
-      fakeResponse({ access_token: 'shared-token', player: playerOf('guest_new') }),
+      fakeResponse({
+        access_token: 'shared-token',
+        player: playerOf('guest_new'),
+      }),
       fakeResponse({ sessionId: 'a' }),
       fakeResponse({ sessionId: 'b' }),
     ]);
     const [a, b] = await Promise.all([
-      apiFetch<{ sessionId: string }>('/blackjack/sessions', { method: 'POST', body: JSON.stringify({}) }),
-      apiFetch<{ sessionId: string }>('/blackjack/sessions', { method: 'POST', body: JSON.stringify({}) }),
+      apiFetch<{ sessionId: string }>('/blackjack/sessions', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }),
+      apiFetch<{ sessionId: string }>('/blackjack/sessions', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }),
     ]);
     expect(a.sessionId).toBe('a');
     expect(b.sessionId).toBe('b');
     // 2 次业务请求 + 1 次共享恢复（register）+ 2 次重试 = 5；register 只发生一次
     expect(fetchMock).toHaveBeenCalledTimes(5);
-    const registerCalls = fetchMock.mock.calls.filter((c) => String(c[0]).includes('/auth/register'));
+    const registerCalls = fetchMock.mock.calls.filter((c) =>
+      String(c[0]).includes('/auth/register'),
+    );
     expect(registerCalls).toHaveLength(1);
     // 两次重试都取到恢复后的最新 token
     expect(authHeaderOf(fetchMock.mock.calls[3])).toBe('Bearer shared-token');
@@ -206,13 +266,19 @@ describe('401 恢复链路（api 层收口）', () => {
       fakeResponse({ statusCode: 401 }, { ok: false, status: 401 }),
       fakeResponse({ access_token: 'fresh-1', player: playerOf('guest_old') }),
       fakeResponse({ statusCode: 401 }, { ok: false, status: 401 }),
-      fakeResponse({ access_token: 'reborn-2', player: playerOf('guest_reborn') }),
+      fakeResponse({
+        access_token: 'reborn-2',
+        player: playerOf('guest_reborn'),
+      }),
       fakeResponse({ sessionId: 's-1' }),
     ]);
-    const result = await apiFetch<{ sessionId: string }>('/blackjack/sessions', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
+    const result = await apiFetch<{ sessionId: string }>(
+      '/blackjack/sessions',
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      },
+    );
     expect(result.sessionId).toBe('s-1');
     expect(fetchMock).toHaveBeenCalledTimes(5);
     // 第一次重试带重登后的 token，第二次重试带重注册后的 token（均取最新）
@@ -220,7 +286,9 @@ describe('401 恢复链路（api 层收口）', () => {
     expect(authHeaderOf(fetchMock.mock.calls[4])).toBe('Bearer reborn-2');
     // 重注册生成新 uuid，不与旧用户名相同
     expect(String(bodyOf(fetchMock.mock.calls[3]).username)).toMatch(/^guest_/);
-    expect(String(bodyOf(fetchMock.mock.calls[3]).username)).not.toBe('guest_old');
+    expect(String(bodyOf(fetchMock.mock.calls[3]).username)).not.toBe(
+      'guest_old',
+    );
     expect(authExpired).not.toHaveBeenCalled();
   });
 
@@ -243,7 +311,9 @@ describe('账号注销链路', () => {
   const authExpired = vi.fn();
   let offExpired: () => void = () => {};
 
-  function stubFetchForDelete(responses: Array<ReturnType<typeof fakeResponse>>) {
+  function stubFetchForDelete(
+    responses: Array<ReturnType<typeof fakeResponse>>,
+  ) {
     const fetchMock = vi.fn().mockImplementation(() => {
       const response = responses.shift();
       if (!response) {
@@ -270,7 +340,10 @@ describe('账号注销链路', () => {
   it('deleteAccount 发送 DELETE 且 skipAuthRetry：401 时不触发恢复链路（避免注销新游客）', async () => {
     presetSession();
     const fetchMock = stubFetchForDelete([
-      fakeResponse({ statusCode: 401, message: '未登录' }, { ok: false, status: 401 }),
+      fakeResponse(
+        { statusCode: 401, message: '未登录' },
+        { ok: false, status: 401 },
+      ),
     ]);
     const err = await deleteAccount().catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);

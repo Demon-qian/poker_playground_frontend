@@ -28,9 +28,15 @@ export function TableArea({
               ? `上轮桌面 · ${SEAT_LABEL[table.seat]} 出的 ${table.kindLabel}（可出任意合法牌型）`
               : `${SEAT_LABEL[table.seat]} 出的 ${table.kindLabel}`}
           </span>
-          <div className={`flex flex-wrap justify-center gap-1.5 py-1 ${freeTurn ? 'opacity-60' : ''}`}>
+          <div
+            className={`flex flex-wrap justify-center gap-1.5 py-1 ${freeTurn ? 'opacity-60' : ''}`}
+          >
             {table.cards.map((card, i) => (
-              <PlayingCard key={`${card.rank}-${card.suit}-${i}`} rank={card.rank} suit={card.suit} />
+              <PlayingCard
+                key={`${card.rank}-${card.suit}-${i}`}
+                rank={card.rank}
+                suit={card.suit}
+              />
             ))}
           </div>
         </>

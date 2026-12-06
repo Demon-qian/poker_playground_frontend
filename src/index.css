@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* 自定义断点：≥1440 三栏（含右栏），1280–1439 收右栏（规格） */
 @theme {
@@ -29,10 +29,10 @@
 
   /* ---- 字体（完整回退链，不引入 CDN 渲染阻塞字体）---- */
   --font-sans:
-    "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "PingFang SC",
-    "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    'HarmonyOS Sans SC', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC',
+    'Microsoft YaHei', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display:
-    "Orbitron", "Rajdhani", "HarmonyOS Sans SC", "Source Han Sans SC",
+    'Orbitron', 'Rajdhani', 'HarmonyOS Sans SC', 'Source Han Sans SC',
     system-ui, sans-serif;
 
   /* ---- 圆角 ---- */
@@ -152,8 +152,10 @@ body {
     linear-gradient(var(--hud-corner), var(--hud-corner)) right top / 2px 16px,
     linear-gradient(var(--hud-corner), var(--hud-corner)) left bottom / 16px 2px,
     linear-gradient(var(--hud-corner), var(--hud-corner)) left bottom / 2px 16px,
-    linear-gradient(var(--hud-corner), var(--hud-corner)) right bottom / 16px 2px,
-    linear-gradient(var(--hud-corner), var(--hud-corner)) right bottom / 2px 16px;
+    linear-gradient(var(--hud-corner), var(--hud-corner)) right bottom / 16px
+      2px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) right bottom / 2px
+      16px;
   background-repeat: no-repeat;
 }
 
@@ -174,7 +176,8 @@ body {
 
 /* 仅用于居中大花色符号（角标点数小字不加辉光，避免糊化笔画） */
 .card-holo-text {
-  text-shadow: 0 0 6px color-mix(in srgb, var(--color-tech-cyan) 25%, transparent);
+  text-shadow: 0 0 6px
+    color-mix(in srgb, var(--color-tech-cyan) 25%, transparent);
 }
 
 /* 牌背电路斜纹 */
@@ -192,10 +195,12 @@ body {
 @keyframes seat-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-tech-cyan) 45%, transparent);
+    box-shadow: 0 0 0 0
+      color-mix(in srgb, var(--color-tech-cyan) 45%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-tech-cyan) 12%, transparent);
+    box-shadow: 0 0 0 6px
+      color-mix(in srgb, var(--color-tech-cyan) 12%, transparent);
   }
 }
 

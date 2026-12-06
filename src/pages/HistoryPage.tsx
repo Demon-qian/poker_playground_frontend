@@ -77,15 +77,23 @@ function StatsCards() {
     return <p className="text-sm text-text-sub">还没有对局，去大厅开一局吧</p>;
   }
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="stats-cards">
+    <div
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+      data-testid="stats-cards"
+    >
       {stats.map((stat) => (
         <section
           key={stat.gameType}
           className="flex flex-col gap-2 rounded-card border border-white/5 bg-panel p-4"
         >
           <div className="flex items-baseline justify-between">
-            <span className="font-semibold text-text-main">{stat.gameLabel}</span>
-            <span className="text-sm font-bold text-tech-cyan" data-testid="stat-win-rate">
+            <span className="font-semibold text-text-main">
+              {stat.gameLabel}
+            </span>
+            <span
+              className="text-sm font-bold text-tech-cyan"
+              data-testid="stat-win-rate"
+            >
               胜率 {stat.winRateText}
             </span>
           </div>
@@ -119,18 +127,32 @@ function StatsCards() {
 
 /** 历史记录面板：结果条 + 筛选 + 游标分页列表（以 player.id 为 key 挂载，身份切换重置） */
 function HistoryPanel() {
-  const { items, nextCursor, filter, loading, loadingMore, error, setFilter, loadMore, retry } =
-    useGameHistory();
+  const {
+    items,
+    nextCursor,
+    filter,
+    loading,
+    loadingMore,
+    error,
+    setFilter,
+    loadMore,
+    retry,
+  } = useGameHistory();
 
   return (
     <div className="flex flex-col gap-4">
       {/* 最近对局结果条（2026-11-30 收口：来自已加载首屏，最多 10 局；
           不循环拉全部分页、不展示连胜） */}
       {items.length > 0 && (
-        <section className="rounded-card border border-white/5 bg-panel p-4" data-testid="history-trend">
+        <section
+          className="rounded-card border border-white/5 bg-panel p-4"
+          data-testid="history-trend"
+        >
           <h2 className="mb-2 text-sm font-semibold text-text-sub">
             最近对局走势
-            <span className="ml-2 text-xs font-normal text-text-sub/70">最新在左 · 最多 10 局</span>
+            <span className="ml-2 text-xs font-normal text-text-sub/70">
+              最新在左 · 最多 10 局
+            </span>
           </h2>
           <div className="flex flex-wrap gap-1.5" aria-label="最近对局结果序列">
             {items.slice(0, 10).map((record) => (
@@ -141,7 +163,9 @@ function HistoryPanel() {
                 title={`${record.gameLabel} · ${record.resultLabel}`}
                 className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold ${RESULT_TONE[record.resultKind]}`}
               >
-                <span aria-hidden="true">{RESULT_SYMBOL[record.resultKind]}</span>
+                <span aria-hidden="true">
+                  {RESULT_SYMBOL[record.resultKind]}
+                </span>
               </span>
             ))}
           </div>
@@ -184,7 +208,10 @@ function HistoryPanel() {
       {loading ? (
         <p className="py-6 text-center text-sm text-text-sub">记录加载中…</p>
       ) : items.length === 0 && !error ? (
-        <p className="py-6 text-center text-sm text-text-sub" data-testid="history-empty">
+        <p
+          className="py-6 text-center text-sm text-text-sub"
+          data-testid="history-empty"
+        >
           暂无对局记录，去大厅开一局吧
         </p>
       ) : (
@@ -195,12 +222,16 @@ function HistoryPanel() {
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-panel px-4 py-3"
             >
               <div className="flex items-center gap-3">
-                <span className="font-medium text-text-main">{record.gameLabel}</span>
+                <span className="font-medium text-text-main">
+                  {record.gameLabel}
+                </span>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${RESULT_TONE[record.resultKind]}`}
                   data-testid={`result-badge-${record.id}`}
                 >
-                  <span aria-hidden="true">{RESULT_SYMBOL[record.resultKind]}</span>
+                  <span aria-hidden="true">
+                    {RESULT_SYMBOL[record.resultKind]}
+                  </span>
                   {record.resultLabel}
                 </span>
               </div>

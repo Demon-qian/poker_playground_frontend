@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/http';
@@ -55,7 +62,10 @@ const dto = (id: number, result = 'win') => ({
   createdAt: '2026-11-29T08:01:00.000Z',
 });
 
-const page = (ids: number[], nextCursor: number | null): GameRecordsPageDto => ({
+const page = (
+  ids: number[],
+  nextCursor: number | null,
+): GameRecordsPageDto => ({
   items: ids.map((id) => dto(id)),
   next_cursor: nextCursor,
 });
@@ -99,12 +109,16 @@ describe('HistoryPage（历史与统计关键流程组件测试）', () => {
       expect(screen.getAllByTestId('history-list').length).toBeGreaterThan(0);
     });
     // 徽标含符号前缀（2026-11-30 非颜色区分整改）：textContent = ✓胜利
-    expect(screen.getAllByTestId(/^result-badge-/)[0].textContent).toBe('✓胜利');
+    expect(screen.getAllByTestId(/^result-badge-/)[0].textContent).toBe(
+      '✓胜利',
+    );
   });
 
   it('统计加载失败：错误条 + 重试按钮，重试成功后卡片出现', async () => {
     vi.mocked(listPlayerStats)
-      .mockRejectedValueOnce(new ApiError('网络异常，请检查后端服务是否可用', 0))
+      .mockRejectedValueOnce(
+        new ApiError('网络异常，请检查后端服务是否可用', 0),
+      )
       .mockResolvedValue([statsDto]);
     vi.mocked(listGameRecords).mockResolvedValue(page([], null));
     renderPage();
@@ -138,7 +152,9 @@ describe('HistoryPage（历史与统计关键流程组件测试）', () => {
     vi.mocked(listPlayerStats).mockResolvedValue([]);
     vi.mocked(listGameRecords)
       .mockResolvedValueOnce(page([1, 2], 2))
-      .mockRejectedValueOnce(new ApiError('网络异常，请检查后端服务是否可用', 0))
+      .mockRejectedValueOnce(
+        new ApiError('网络异常，请检查后端服务是否可用', 0),
+      )
       .mockResolvedValueOnce(page([3, 4], 4));
     renderPage();
     await waitFor(() => {
@@ -164,7 +180,9 @@ describe('HistoryPage（历史与统计关键流程组件测试）', () => {
   it('走势结果条：12 条记录只渲染 10 个结果块，每块有可读 aria-label（2026-11-30 收尾整改）', async () => {
     vi.mocked(listPlayerStats).mockResolvedValue([]);
     vi.mocked(listGameRecords).mockResolvedValue({
-      items: Array.from({ length: 12 }, (_, i) => dto(i + 1, i % 3 === 0 ? 'lose' : 'win')),
+      items: Array.from({ length: 12 }, (_, i) =>
+        dto(i + 1, i % 3 === 0 ? 'lose' : 'win'),
+      ),
       next_cursor: null,
     });
     renderPage();

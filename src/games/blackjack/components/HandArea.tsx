@@ -36,7 +36,11 @@ export function HandArea({
           />
         ))}
         {Array.from({ length: hiddenCount }, (_, i) => (
-          <PlayingCard key={`hole-${i}`} faceDown className="animate-card-deal" />
+          <PlayingCard
+            key={`hole-${i}`}
+            faceDown
+            className="animate-card-deal"
+          />
         ))}
         {cards.length === 0 && hiddenCount === 0 && (
           <span className="text-sm text-text-sub/70">等待发牌…</span>

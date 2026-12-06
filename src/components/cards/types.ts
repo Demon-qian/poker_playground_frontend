@@ -8,7 +8,8 @@
  */
 
 /** 点数字面量（与后端 common/cards 的 Rank 对齐），未知点数由后端拒绝 */
-export type CardRank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
+export type CardRank =
+  'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
 
 /** 花色字面量：S 黑桃 / H 红桃 / D 方块 / C 梅花 */
 export type CardSuit = 'S' | 'H' | 'D' | 'C';

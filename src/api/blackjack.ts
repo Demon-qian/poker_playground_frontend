@@ -3,7 +3,11 @@
  * 组件不直接调用这些函数，一律通过 src/games/blackjack/hooks/ 使用。
  */
 import { apiFetch } from './http';
-import type { CardRank, CardSuit, PlayingCardModel } from '@/components/cards/types';
+import type {
+  CardRank,
+  CardSuit,
+  PlayingCardModel,
+} from '@/components/cards/types';
 
 /**
  * 牌面契约字面量（与后端 common/cards 的 Rank/Suit 对齐）：基础类型收口在
@@ -68,7 +72,9 @@ export function toBlackjackView(dto: BlackjackStateView): BlackjackView {
 }
 
 /** 开局（signal 用于 hook 卸载时中止请求） */
-export function startBlackjackSession(opts: { signal?: AbortSignal } = {}): Promise<BlackjackStateView> {
+export function startBlackjackSession(
+  opts: { signal?: AbortSignal } = {},
+): Promise<BlackjackStateView> {
   return apiFetch<BlackjackStateView>('/blackjack/sessions', {
     method: 'POST',
     signal: opts.signal,
@@ -81,9 +87,12 @@ export function playBlackjackAction(
   action: BlackjackAction,
   opts: { signal?: AbortSignal } = {},
 ): Promise<BlackjackStateView> {
-  return apiFetch<BlackjackStateView>(`/blackjack/sessions/${sessionId}/actions`, {
-    method: 'POST',
-    body: JSON.stringify({ action }),
-    signal: opts.signal,
-  });
+  return apiFetch<BlackjackStateView>(
+    `/blackjack/sessions/${sessionId}/actions`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ action }),
+      signal: opts.signal,
+    },
+  );
 }

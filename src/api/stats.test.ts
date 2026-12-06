@@ -55,7 +55,11 @@ describe('toPlayerStatsView（DTO→视图模型映射）', () => {
   });
 
   it('0 局：胜率显示占位「—」而非 0%', () => {
-    const view = toPlayerStatsView({ ...statsDto, total_games: 0, win_rate: 0 });
+    const view = toPlayerStatsView({
+      ...statsDto,
+      total_games: 0,
+      win_rate: 0,
+    });
     expect(view.winRateText).toBe('—');
   });
 

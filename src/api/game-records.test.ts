@@ -45,14 +45,22 @@ describe('game-records 映射（DTO→视图模型）', () => {
     const dirty = toGameRecordView({ ...recordDto, result: 'weird' });
     expect(dirty.resultKind).toBe('unknown');
     expect(dirty.resultLabel).toBe('未知');
-    expect(toGameRecordView({ ...recordDto, result: 'win' }).resultLabel).toBe('胜利');
-    expect(toGameRecordView({ ...recordDto, result: 'draw' }).resultLabel).toBe('平局');
+    expect(toGameRecordView({ ...recordDto, result: 'win' }).resultLabel).toBe(
+      '胜利',
+    );
+    expect(toGameRecordView({ ...recordDto, result: 'draw' }).resultLabel).toBe(
+      '平局',
+    );
   });
 
   it('时间非法 / 结束早于开始：显示占位、时长为 null，不抛错', () => {
     expect(formatRecordTime('not-a-date')).toBe('—');
-    expect(toGameRecordView({ ...recordDto, startedAt: 'garbage' }).startedAtText).toBe('—');
-    expect(toGameRecordView({ ...recordDto, startedAt: 'garbage' }).durationText).toBeNull();
+    expect(
+      toGameRecordView({ ...recordDto, startedAt: 'garbage' }).startedAtText,
+    ).toBe('—');
+    expect(
+      toGameRecordView({ ...recordDto, startedAt: 'garbage' }).durationText,
+    ).toBeNull();
     expect(
       formatDuration('2026-11-29T08:01:37.000Z', '2026-11-29T08:00:05.000Z'),
     ).toBeNull();

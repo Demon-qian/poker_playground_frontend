@@ -55,11 +55,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('authenticated');
   }, []);
 
-  const register = useCallback(async (username: string, password: string, nickname: string) => {
-    const session = await registerWithCredentials(username, password, nickname);
-    setPlayer(session.player);
-    setStatus('authenticated');
-  }, []);
+  const register = useCallback(
+    async (username: string, password: string, nickname: string) => {
+      const session = await registerWithCredentials(
+        username,
+        password,
+        nickname,
+      );
+      setPlayer(session.player);
+      setStatus('authenticated');
+    },
+    [],
+  );
 
   const retryBoot = useCallback(() => {
     setStatus('booting');
@@ -67,7 +74,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, player, isGuest: status === 'guest', login, register, retryBoot }),
+    () => ({
+      status,
+      player,
+      isGuest: status === 'guest',
+      login,
+      register,
+      retryBoot,
+    }),
     [status, player, login, register, retryBoot],
   );
 
