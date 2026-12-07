@@ -50,5 +50,5 @@ jobs:
   #       with:
   #         node-version: 24
   #         cache-dependency-path: backend/package-lock.json
-  #     - name: Backend lint + test
-  #       run: cd backend && npm ci && npm run lint && npm test
+  #     - name: Backend lint + test + build（参数 backend：脚本按相对目录找对侧）
+  #       run: bash scripts/contract-check.sh backend
