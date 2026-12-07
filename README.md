@@ -7,6 +7,7 @@
 - 登录态：游客自动注册——已实现（首次访问自动获得游客身份，详见 `docs/architecture.md` 技术选型决策）
 - 页面（第六阶段全站视觉升级后）：游戏大厅（三栏布局 + 两款主题卡片 + 最近记录/胜率）/ 21 点（翡翠绿牌桌 + HUD 操作栏）/ 跑得快（三座位牌桌 + 行动高亮 + 玩家座位条）/ 历史与统计（数据中心：统计卡进度条 + 走势结果条）/ 登录注册（品牌化左右分栏）
 - 视觉体系（第八阶段，2026-12-07）：底色压暗 + 青/品红双霓虹 + 双层发光 token、glass-on-void 面板（`.glow-panel` + HUD 角标）、切角发光 CTA（`.cta-chamfer` + `.cta-wrap`）、等宽科技标签（`.tech-label`）、lucide-react 图标、framer-motion 入场动效（reduced-motion 降级）——详见 `docs/architecture.md`「视觉体系演进」与 `plans/第八阶段-全站视觉再升级.md`
+- 光标氛围层（第九阶段，2026-12-07）：光标光晕跟随（`.cursor-halo`）+ 面板聚光（`--spot-x/--spot-y` 伪元素高光），不隐藏系统指针、仅指针设备启用、reduced-motion 降级——见 `plans/第九阶段-光标光晕与面板聚光.md`
 - 数据边界：api 层 DTO→视图模型映射（`toBlackjackView`），后端契约类型不出 api 层
 - 测试：Vitest（单测 hooks/工具/401 链路/映射纯函数 + 21 点组件测试 4 例 + 跑得快组件测试 5 例 + 历史分页 hook 与映射单测，api 网络函数 mock）
 

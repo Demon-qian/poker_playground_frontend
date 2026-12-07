@@ -383,7 +383,7 @@ export function LobbyPage() {
                   >
                     <Link
                       to={game.to}
-                      className={`group relative flex flex-col gap-3 overflow-hidden rounded-card border p-6 transition hover:-translate-y-1 ${game.panelClass}`}
+                      className={`spotlight-panel group relative flex flex-col gap-3 overflow-hidden rounded-card border p-6 transition hover:-translate-y-1 ${game.panelClass}`}
                     >
                       <CardFanDecor
                         className={`pointer-events-none absolute -right-8 -top-8 h-40 w-40 opacity-20 transition-opacity duration-300 group-hover:opacity-40 ${game.accentClass}`}

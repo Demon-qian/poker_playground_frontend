@@ -69,3 +69,35 @@ describe('第八阶段视觉契约（2026-12-07）', () => {
     expect(lobbySource).not.toContain('emerald');
   });
 });
+
+/**
+ * 第九阶段视觉契约（2026-12-07）：光标氛围层的类名与「仅指针设备 / reduced-motion」门禁。
+ * 保护对象：不隐藏系统指针（不拦截点击）、只动 transform/opacity、触屏与减少动效下整体关闭。
+ */
+describe('第九阶段视觉契约（2026-12-07）', () => {
+  it('index.css：光晕与面板聚光类在位，触屏与 reduced-motion 门禁在位', () => {
+    expect(cssSource).toContain('.cursor-halo');
+    expect(cssSource).toContain('.spotlight-panel');
+    expect(cssSource).toContain('--spot-x');
+    expect(cssSource).toContain('(hover: hover) and (pointer: fine)');
+    expect(cssSource).toContain('(prefers-reduced-motion: reduce)');
+  });
+
+  it('CursorFx：门禁判断与不拦截事件在位，壳层已挂载', () => {
+    const cursorFxSource = readFileSync(
+      resolve(process.cwd(), 'src/app/CursorFx.tsx'),
+      'utf-8',
+    );
+    const routerSource = readFileSync(
+      resolve(process.cwd(), 'src/app/router.tsx'),
+      'utf-8',
+    );
+    expect(cursorFxSource).toContain('(hover: hover) and (pointer: fine)');
+    expect(cursorFxSource).toContain('(prefers-reduced-motion: reduce)');
+    expect(cursorFxSource).toContain('aria-hidden');
+    expect(cursorFxSource).toContain('requestAnimationFrame');
+    // 不得隐藏系统指针
+    expect(cursorFxSource).not.toContain('cursor: none');
+    expect(routerSource).toContain('<CursorFx />');
+  });
+});

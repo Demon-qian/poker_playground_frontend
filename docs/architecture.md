@@ -59,6 +59,14 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 7. **新增依赖**：`lucide-react`（图标，禁 emoji）、`framer-motion`。
 8. **硬约束**：视觉契约测试（`visual-contract.test.ts`）断言不破；三个 testid 与文案语义不变；
    颜色一律 token / `color-mix`；页面不引入 CDN 字体。
+9. **光标氛围层（第九阶段，2026-12-07）**：只做 **B 光标光晕跟随 + E 面板聚光**，**不隐藏系统指针**
+   （不做自定义光标环 / 磁吸 / 拖尾粒子——影响精准点击与选牌）。
+   - `.cursor-halo`（fixed 光晕）+ `CursorFx` 单一 `mousemove` 监听 + rAF 写 `translate3d` 与面板
+     `--spot-x/--spot-y`（伪元素径向高光，hover 淡入，避免整卡重绘）
+   - 门禁：仅 `(hover: hover) and (pointer: fine)`；`prefers-reduced-motion` 下 CSS 隐藏 + JS 不挂监听；
+     `matchMedia` 缺失（jsdom / 老环境）不启用
+   - 只动 transform / opacity；`pointer-events: none` + `aria-hidden`（不拦截事件、不进无障碍树）
+   - 牌桌 `.poker-table` 不加聚光（已有自带发光，避免影响牌面可读性）
 
 ## 基础设施现状（已装 / 待装）
 

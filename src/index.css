@@ -233,6 +233,75 @@ body {
   );
 }
 
+/* ============================================================
+   第九阶段 · 光标光晕与面板聚光（2026-12-07，B+E 方案）
+   不隐藏系统指针；只动 transform / opacity；仅指针设备 + 非 reduced-motion 启用
+   ============================================================ */
+
+/* B 光标光晕跟随：fixed 径向光晕，位置由 CursorFx 用 translate3d 写入 */
+.cursor-halo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-tech-cyan) 15%, transparent) 0%,
+    color-mix(in srgb, var(--color-tech-magenta) 8%, transparent) 36%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--animate-duration-base) ease;
+  will-change: transform;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-halo {
+    display: block;
+  }
+}
+
+/* E 面板聚光：光标处径向高光，变量由 CursorFx 写入，hover 淡入（伪元素避免整卡重绘） */
+.spotlight-panel {
+  position: relative;
+}
+
+.glow-panel::after,
+.spotlight-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--color-tech-cyan) 13%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--animate-duration-base) ease;
+}
+
+.glow-panel:hover::after,
+.spotlight-panel:hover::after {
+  opacity: 1;
+}
+
+/* 触屏（:hover 会粘连）与 reduced-motion：聚光整体关闭 */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .cursor-halo,
+  .glow-panel::after,
+  .spotlight-panel::after {
+    display: none !important;
+  }
+}
+
 /* 全息数字牌桌（2026-12-02 第七阶段，替代第六轮翡翠绿绒布桌）：
    科技青网格 + 深色玻璃底（中心聚光）+ 霓虹描边外发光，全部由 token / color-mix 推导 */
 .poker-table {

@@ -9,6 +9,7 @@ import {
 } from 'react-router';
 import { motion, MotionConfig } from 'framer-motion';
 import { useAuth } from './useAuth';
+import { CursorFx } from './CursorFx';
 import { BlackjackPage } from '@/pages/BlackjackPage';
 import { HistoryPage } from '@/pages/HistoryPage';
 import { LobbyPage } from '@/pages/LobbyPage';
@@ -48,6 +49,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-svh bg-arena-bg text-text-main">
+      {/* 光标氛围层（第九阶段）：光晕跟随 + 面板聚光，不拦截事件 */}
+      <CursorFx />
       {/* 侧边导航：≥1024 显示；品牌 + 真实页面导航 */}
       <aside className="hidden w-56 shrink-0 flex-col border-r border-white/5 bg-panel md:flex">
         <Link
