@@ -37,6 +37,7 @@ npm run lint:fix  # ESLint 自动修复
 npm run format    # Prettier 格式化（src/**/*.{ts,tsx,css} + index.html）
 npm run format:check # Prettier 风格检查
 npm run test      # Vitest（单测 hooks/工具/api 层 + 少量组件级 UI 分支测试）
+npm run check:contract # 契约联动：跑 backend 的 lint + test（需同级目录且已装依赖）
 npm run preview   # 预览构建产物
 ```
 
@@ -45,7 +46,8 @@ npm run preview   # 预览构建产物
 GitHub Actions（`.github/workflows/ci.yml`）：push main / 目标为 main 的 PR 触发，Node 24，
 依次跑 `npm ci → lint（--max-warnings 0）→ format:check → 单测 → build`。本地提交前建议跑
 `npm run lint && npm test && npm run build`。涉及前后端契约（牌型 kind 文案映射等）的改动，
-须在 backend 仓库同步跑 lint + test 验证后再合并（两仓库 CI 目前互不联动）。
+跑 `npm run check:contract`（本地脚本，一键执行 backend lint + test；两仓库 CI 目前互不联动，
+自动触发需对侧 PAT，已在 ci.yml 注释预埋）。
 
 ## 职责边界
 

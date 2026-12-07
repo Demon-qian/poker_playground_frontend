@@ -11,7 +11,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"index.html\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"index.html\"",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:contract": "bash scripts/contract-check.sh"
   },
   "dependencies": {
     "react": "^19.3.1",
