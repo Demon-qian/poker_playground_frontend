@@ -12,17 +12,18 @@
    页面不散写调色板硬编码；70% 背景 / 20% 面板 / 8% 科技色 / 2% 强调。
    ============================================================ */
 @theme {
-  /* ---- 颜色 ---- */
-  --color-arena-bg: #080d19; /* 全局背景 */
-  --color-panel: #111b2b; /* 主面板 */
-  --color-panel-2: #17243a; /* 次级面板 */
-  --color-tech-cyan: #00e5ff; /* 主科技青 */
+  /* ---- 颜色（第八阶段：底色压暗趋近纯黑，让霓虹有真正对比落差）---- */
+  --color-arena-bg: #05070f; /* 全局背景 */
+  --color-panel: #0c1422; /* 主面板 */
+  --color-panel-2: #121c2e; /* 次级面板 */
+  --color-tech-cyan: #00e5ff; /* 主霓虹：边框 / 主操作 / 状态 */
+  --color-tech-magenta: #ff2d95; /* 次霓虹（第八阶段新增）：次强调 / 能量 */
   --color-tech-purple: #8b5cf6; /* 辅助科技紫 */
   --color-status-success: #20e3a2;
   --color-status-warning: #ffb84d;
   --color-status-danger: #ef4444;
-  --color-text-main: #f1f5f9;
-  --color-text-sub: #94a3b8;
+  --color-text-main: #f4f7fb; /* 正文近白：霓虹色不上正文 */
+  --color-text-sub: #9aa6b8; /* 次要文字（中性灰） */
   /* ---- 游戏专属主题色（新增游戏时在此追加，页面不散写硬编码）---- */
   --color-game-bj-accent: #34d399; /* 21 点：翡翠绿 */
   --color-game-rf-accent: #fb923c; /* 跑得快：橙红 */
@@ -34,10 +35,20 @@
   --font-display:
     'Orbitron', 'Rajdhani', 'HarmonyOS Sans SC', 'Source Han Sans SC',
     system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
 
   /* ---- 圆角 ---- */
   --radius-panel: 0.75rem;
   --radius-card: 1rem;
+
+  /* ---- 发光层级（第八阶段：双层 shadow，参考调研共识）---- */
+  --shadow-glow-cyan:
+    0 0 8px color-mix(in srgb, var(--color-tech-cyan) 55%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-tech-cyan) 28%, transparent);
+  --shadow-glow-magenta:
+    0 0 8px color-mix(in srgb, var(--color-tech-magenta) 55%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-tech-magenta) 28%, transparent);
 
   /* ---- 动效时长 ---- */
   --animate-duration-fast: 150ms;
@@ -103,6 +114,123 @@ body {
       transparent 1px
     );
   background-size: 32px 32px;
+}
+
+/* ============================================================
+   第八阶段 · 全局质感层（2026-12-07，参考调研落地）
+   glass-on-void 面板 / 双层发光 / 等宽科技标签 / 扫描线 / 切角 CTA
+   颜色一律由 token / color-mix 推导；prefers-reduced-motion 下静止
+   ============================================================ */
+
+/* 玻璃面板：半透明深色玻璃 + 1px 霓虹边 + 顶光 + 外发光 + HUD 角标 */
+.glow-panel {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-panel-2) 62%, transparent) 0%,
+    color-mix(in srgb, var(--color-panel) 90%, transparent) 100%
+  );
+  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--color-tech-cyan) 22%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 28px rgba(0, 0, 0, 0.45),
+    0 0 24px color-mix(in srgb, var(--color-tech-cyan) 8%, transparent);
+}
+
+/* 面板四角 HUD 括号（复用 .poker-table::before 技术，静态无动画） */
+.glow-panel::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  --hud-corner: color-mix(in srgb, var(--color-tech-cyan) 38%, transparent);
+  background:
+    linear-gradient(var(--hud-corner), var(--hud-corner)) left top / 12px 1px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) left top / 1px 12px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) right top / 12px 1px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) right top / 1px 12px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) left bottom / 12px 1px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) left bottom / 1px 12px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) right bottom / 12px
+      1px,
+    linear-gradient(var(--hud-corner), var(--hud-corner)) right bottom / 1px
+      12px;
+  background-repeat: no-repeat;
+}
+
+/* 等宽科技标签：11px 大写 + 宽字距（数据 / 状态 / 编号） */
+.tech-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* 标题霓虹辉光（只用于大标题与关键数字，正文不上霓虹） */
+.text-glow-cyan {
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--color-tech-cyan) 45%, transparent),
+    0 0 28px color-mix(in srgb, var(--color-tech-cyan) 22%, transparent);
+}
+
+/* 扫描线装饰（hero 等区域叠加，pointer-events-none 不遮挡交互） */
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 2px,
+    rgba(255, 255, 255, 0.022) 2px,
+    rgba(255, 255, 255, 0.022) 4px
+  );
+}
+
+/* 网格缓慢漂移（氛围动效，仅背景位移；reduced-motion 由全局规则降级） */
+@keyframes grid-drift {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      32px 32px,
+      32px 32px;
+  }
+}
+
+.arena-grid-drift {
+  animation: grid-drift 28s linear infinite;
+}
+
+/* 切角 CTA（混合方案：仅按钮 / 徽标切角，面板保持圆角体系）
+   clip-path 会裁掉 box-shadow，故发光放在外层 .cta-wrap 的 drop-shadow */
+.cta-wrap {
+  filter: drop-shadow(
+    0 0 8px color-mix(in srgb, var(--color-tech-cyan) 45%, transparent)
+  );
+  transition: filter var(--animate-duration-base) ease;
+}
+
+.cta-wrap:hover {
+  filter: drop-shadow(
+    0 0 12px color-mix(in srgb, var(--color-tech-cyan) 70%, transparent)
+  );
+}
+
+.cta-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
 }
 
 /* 全息数字牌桌（2026-12-02 第七阶段，替代第六轮翡翠绿绒布桌）：

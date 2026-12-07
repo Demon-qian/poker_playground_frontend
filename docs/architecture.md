@@ -40,6 +40,26 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 4. **测试：Vitest 优先单测 hooks 与工具函数**（与后端测试栈一致，mock `src/api/`），组件交互靠狗粮；`vi.fn()` 而非 `jest.fn()`。**补充（2026-11-26 微调，三轮评审修正）**：页面接入后的组件级测试只覆盖 **UI 分支展示**（游客首访注册、登录错误提示）；「登录-开局-结算」跨层链路由 api 层 stub fetch 单测 + 真实狗粮覆盖，mock 掉 api 层的组件测试无法验证该链路，不做过早声称
 5. **状态管理：不引入状态库**。会话式游戏 + 登录态用 `useState/useReducer` + Context 足够，遵循项目最小可玩原则
 
+## 视觉体系演进（第八阶段，2026-12-07）
+
+参考调研（ChromaBrew / designmd / Grokipedia / stylekit 等）交叉验证后的落地决策：
+
+1. **底色与霓虹纪律**：底色压暗趋近纯黑（`arena-bg #05070f`），新增次霓虹 `--color-tech-magenta`；
+   **霓虹色只用于边框 / 主操作 / 状态，正文一律近白**（`text-main` / `text-sub` 中性灰）。
+2. **发光层级**：双层 shadow token（`--shadow-glow-cyan` / `--shadow-glow-magenta`：`0 0 8px` + `0 0 24px`），
+   卡片 / 头像 / 进度条统一引用，不再散写。
+3. **glass-on-void 面板**：`.glow-panel`（半透明玻璃 + 1px 霓虹边 + 顶光 + 外发光 + HUD 角标），
+   复用 `.poker-table::before` 括号技术；大厅 / 历史 / 登录面板统一采用。
+4. **混合切角**：面板保持圆角体系（不破第七阶段成果与视觉契约测试），**仅 CTA 按钮与徽标切角**
+   （`.cta-chamfer`）；因 `clip-path` 会裁掉自身 `box-shadow`，发光放在外层 `.cta-wrap` 的 `filter: drop-shadow`。
+5. **等宽科技标签**：新增 `--font-mono` + `.tech-label`（11px 大写 + 0.14em 字距），用于数据 / 状态 / 编号。
+6. **动效**：framer-motion，spring(stiffness 120, damping 20)，**只动 transform / opacity**；
+   页面入场统一在 `Shell`（按 `pathname` 换 key），`MotionConfig reducedMotion="user"` 遵循系统偏好；
+   列表 stagger 50-80ms。既有 CSS keyframes（发牌 / 座位脉冲）保留。
+7. **新增依赖**：`lucide-react`（图标，禁 emoji）、`framer-motion`。
+8. **硬约束**：视觉契约测试（`visual-contract.test.ts`）断言不破；三个 testid 与文案语义不变；
+   颜色一律 token / `color-mix`；页面不引入 CDN 字体。
+
 ## 基础设施现状（已装 / 待装）
 
 - **已装**：Vite + React 19 + TypeScript（6.0，与后端一致）；Tailwind CSS v4（`@tailwindcss/vite` 插件，入口 `src/index.css`）；ESLint + typescript-eslint 类型感知 + react-hooks/react-refresh 插件（`npm run lint`）；Vitest + jsdom + @testing-library/react（`npm run test`）；react-router v7（library 模式，已接入）；`@/*` 别名（tsconfig paths + vite resolve.alias）；认证模块（`api/auth.ts` + `AuthProvider`，游客自动注册 / 静默重登 / 401 链路已实现）；牌面薄封装（`components/cards/PlayingCard`，纯 CSS，无外部牌面库依赖）

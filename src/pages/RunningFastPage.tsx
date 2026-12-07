@@ -74,13 +74,15 @@ function RunningFastGamePanel({ nickname }: { nickname: string }) {
           <p className="text-sm text-white/80">
             3＜4＜…＜A＜2，最先出完手牌者获胜
           </p>
-          <button
-            onClick={() => void start()}
-            disabled={busy}
-            className="min-w-32 rounded-lg bg-game-rf-accent/90 px-6 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-rf-accent disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? '发牌中…' : '开始对局'}
-          </button>
+          <span className="cta-wrap inline-flex">
+            <button
+              onClick={() => void start()}
+              disabled={busy}
+              className="cta-chamfer min-w-32 bg-game-rf-accent/90 px-6 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-rf-accent disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? '发牌中…' : '开始对局'}
+            </button>
+          </span>
         </section>
       )}
 
@@ -142,17 +144,19 @@ function RunningFastGamePanel({ nickname }: { nickname: string }) {
                 </p>
               )}
               <div className="flex gap-3">
-                <button
-                  onClick={play}
-                  disabled={busy || selected.size === 0}
-                  className="min-w-28 rounded-lg bg-game-rf-accent/90 px-5 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-rf-accent disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {busy
-                    ? '出牌中…'
-                    : selected.size > 0
-                      ? `出牌（${selected.size}）`
-                      : '出牌'}
-                </button>
+                <span className="cta-wrap inline-flex">
+                  <button
+                    onClick={play}
+                    disabled={busy || selected.size === 0}
+                    className="cta-chamfer min-w-28 bg-game-rf-accent/90 px-5 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-rf-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {busy
+                      ? '出牌中…'
+                      : selected.size > 0
+                        ? `出牌（${selected.size}）`
+                        : '出牌'}
+                  </button>
+                </span>
                 <button
                   onClick={() => void act({ type: 'pass' })}
                   disabled={busy || state.freeTurn}

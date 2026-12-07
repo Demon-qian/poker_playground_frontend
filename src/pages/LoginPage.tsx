@@ -82,7 +82,7 @@ export function LoginPage() {
       </section>
 
       {/* 表单卡片：逻辑原样 */}
-      <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-card border border-white/5 bg-panel p-6 md:p-8 lg:mx-0">
+      <section className="mx-auto flex w-full max-w-md flex-col gap-5 glow-panel rounded-card p-6 md:p-8 lg:mx-0">
         <div className="flex items-baseline justify-between">
           <h1 className="text-2xl font-bold">
             {mode === 'login' ? '登录' : '注册'}
@@ -187,13 +187,15 @@ export function LoginPage() {
               />
             </label>
           )}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-tech-cyan/90 px-4 py-2 font-semibold text-arena-bg transition-colors hover:bg-tech-cyan disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {submitting ? '提交中…' : mode === 'login' ? '登录' : '注册'}
-          </button>
+          <span className="cta-wrap inline-flex">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="cta-chamfer bg-tech-cyan/90 px-4 py-2 font-semibold text-arena-bg transition-colors hover:bg-tech-cyan disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {submitting ? '提交中…' : mode === 'login' ? '登录' : '注册'}
+            </button>
+          </span>
         </form>
 
         <button

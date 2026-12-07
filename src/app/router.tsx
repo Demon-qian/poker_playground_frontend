@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
-import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router';
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router';
+import { motion, MotionConfig } from 'framer-motion';
 import { useAuth } from './useAuth';
 import { BlackjackPage } from '@/pages/BlackjackPage';
 import { HistoryPage } from '@/pages/HistoryPage';
@@ -35,6 +43,7 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
 /** 全局壳（导出供测试：登录入口可达性等）——侧边导航（≥1024 常驻）+ 顶条（用户区 / 窄屏水平链接） */
 export function Shell({ children }: { children: ReactNode }) {
   const { status, player, isGuest } = useAuth();
+  const location = useLocation();
   const label = player?.nickname ?? STATUS_LABEL[status] ?? '未登录';
 
   return (
@@ -115,7 +124,19 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        {/* 页面入场动效（第八阶段）：按 pathname 换 key，spring(120,20) 只动 transform/opacity；
+            MotionConfig reducedMotion="user" 遵循系统「减少动效」偏好 */}
+        <MotionConfig reducedMotion="user">
+          <motion.main
+            key={location.pathname}
+            className="flex-1"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+          >
+            {children}
+          </motion.main>
+        </MotionConfig>
       </div>
     </div>
   );

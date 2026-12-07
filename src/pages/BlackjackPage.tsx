@@ -38,13 +38,15 @@ function BlackjackGamePanel({ nickname }: { nickname: string }) {
           <p className="text-sm text-white/80">
             挑战庄家，尽量接近 21 点而不爆牌
           </p>
-          <button
-            onClick={() => void start()}
-            disabled={busy}
-            className="min-w-32 rounded-lg bg-game-bj-accent/90 px-6 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-bj-accent disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? '发牌中…' : '开始对局'}
-          </button>
+          <span className="cta-wrap inline-flex">
+            <button
+              onClick={() => void start()}
+              disabled={busy}
+              className="cta-chamfer min-w-32 bg-game-bj-accent/90 px-6 py-2 font-semibold text-arena-bg transition-colors hover:bg-game-bj-accent disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? '发牌中…' : '开始对局'}
+            </button>
+          </span>
         </section>
       )}
 

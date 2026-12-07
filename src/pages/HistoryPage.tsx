@@ -84,7 +84,7 @@ function StatsCards() {
       {stats.map((stat) => (
         <section
           key={stat.gameType}
-          className="flex flex-col gap-2 rounded-card border border-white/5 bg-panel p-4"
+          className="glow-panel flex flex-col gap-2 rounded-card p-5"
         >
           <div className="flex items-baseline justify-between">
             <span className="font-semibold text-text-main">
@@ -111,11 +111,11 @@ function StatsCards() {
               平 <b className="text-status-warning">{stat.drawCount}</b>
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
+          <div className="h-2.5 overflow-hidden rounded-full bg-panel-2">
             {/* 纯装饰进度条：胜率语义由文字承载（2026-11-30 收尾整改 aria-hidden） */}
             <div
               aria-hidden="true"
-              className="h-full rounded-full bg-gradient-to-r from-tech-cyan to-tech-purple"
+              className="h-full rounded-full bg-gradient-to-r from-tech-cyan to-tech-magenta shadow-glow-cyan"
               style={{ width: `${stat.winRatePercent ?? 0}%` }}
             />
           </div>
@@ -145,7 +145,7 @@ function HistoryPanel() {
           不循环拉全部分页、不展示连胜） */}
       {items.length > 0 && (
         <section
-          className="rounded-card border border-white/5 bg-panel p-4"
+          className="glow-panel rounded-card p-5"
           data-testid="history-trend"
         >
           <h2 className="mb-2 text-sm font-semibold text-text-sub">
@@ -219,7 +219,7 @@ function HistoryPanel() {
           {items.map((record) => (
             <li
               key={record.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-panel px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-2 glow-panel rounded-lg px-4 py-3"
             >
               <div className="flex items-center gap-3">
                 <span className="font-medium text-text-main">
