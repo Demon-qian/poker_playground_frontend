@@ -36,3 +36,36 @@ describe('牌桌与扑克牌视觉契约（第七阶段）', () => {
     expect(playingCardSource).not.toContain('text-red-600');
   });
 });
+
+/**
+ * 第八阶段视觉契约（2026-12-07 七评 P1-5）：升级成果与降级约束的回归保护。
+ * 第七阶段断言只守「不回退」，本组守「双霓虹 / 质感层 / reduced-motion 降级」不被误删。
+ */
+describe('第八阶段视觉契约（2026-12-07）', () => {
+  it('index.css：次霓虹、发光 token、质感层类与压暗底色在位', () => {
+    expect(cssSource).toContain('--color-tech-magenta');
+    expect(cssSource).toContain('--shadow-glow-cyan');
+    expect(cssSource).toContain('--color-arena-bg: #05070f');
+    expect(cssSource).toContain('.glow-panel');
+    expect(cssSource).toContain('.tech-label');
+    expect(cssSource).toContain('.cta-chamfer');
+    expect(cssSource).toContain('.cta-wrap');
+  });
+
+  it('壳层与大厅：MotionConfig reduced-motion 降级与切角 CTA 在位', () => {
+    const routerSource = readFileSync(
+      resolve(process.cwd(), 'src/app/router.tsx'),
+      'utf-8',
+    );
+    const lobbySource = readFileSync(
+      resolve(process.cwd(), 'src/pages/LobbyPage.tsx'),
+      'utf-8',
+    );
+    expect(routerSource).toContain('MotionConfig');
+    expect(routerSource).toContain('reducedMotion="user"');
+    expect(lobbySource).toContain('reducedMotion="user"');
+    expect(lobbySource).toContain('cta-chamfer');
+    // 大厅遗留 emerald 硬编码已在第八阶段清理，禁止回退
+    expect(lobbySource).not.toContain('emerald');
+  });
+});
