@@ -42,10 +42,10 @@ describe('牌桌与扑克牌视觉契约（第七阶段）', () => {
  * 第七阶段断言只守「不回退」，本组守「双霓虹 / 质感层 / reduced-motion 降级」不被误删。
  */
 describe('第八阶段视觉契约（2026-12-07）', () => {
-  it('index.css：次霓虹、发光 token、质感层类与压暗底色在位', () => {
+  it('index.css：次霓虹、发光 token、质感层类在位，底色压暗（只断言语义标识，不锁精确值）', () => {
     expect(cssSource).toContain('--color-tech-magenta');
     expect(cssSource).toContain('--shadow-glow-cyan');
-    expect(cssSource).toContain('--color-arena-bg: #05070f');
+    expect(cssSource).toContain('--color-arena-bg');
     expect(cssSource).toContain('.glow-panel');
     expect(cssSource).toContain('.tech-label');
     expect(cssSource).toContain('.cta-chamfer');
@@ -71,19 +71,19 @@ describe('第八阶段视觉契约（2026-12-07）', () => {
 });
 
 /**
- * 第九阶段视觉契约（2026-12-07）：光标氛围层的类名与「仅指针设备 / reduced-motion」门禁。
- * 保护对象：不隐藏系统指针（不拦截点击）、只动 transform/opacity、触屏与减少动效下整体关闭。
+ * 第九阶段视觉契约（2026-12-07）：光标氛围层的类名与语义标识。
+ * 八评 P1-5：只断言稳定语义标识（类名 / token / aria-hidden / 不隐藏系统指针），
+ * 精确媒体查询字符串与 rAF 字面量等实现细节交给 CursorFx.test.tsx 行为测试覆盖。
  */
 describe('第九阶段视觉契约（2026-12-07）', () => {
-  it('index.css：光晕与面板聚光类在位，触屏与 reduced-motion 门禁在位', () => {
+  it('index.css：光晕与面板聚光类在位，reduced-motion 降级语义在位', () => {
     expect(cssSource).toContain('.cursor-halo');
     expect(cssSource).toContain('.spotlight-panel');
     expect(cssSource).toContain('--spot-x');
-    expect(cssSource).toContain('(hover: hover) and (pointer: fine)');
-    expect(cssSource).toContain('(prefers-reduced-motion: reduce)');
+    expect(cssSource).toContain('prefers-reduced-motion');
   });
 
-  it('CursorFx：门禁判断与不拦截事件在位，壳层已挂载', () => {
+  it('CursorFx：aria-hidden 在位、不隐藏系统指针，壳层已挂载', () => {
     const cursorFxSource = readFileSync(
       resolve(process.cwd(), 'src/app/CursorFx.tsx'),
       'utf-8',
@@ -92,10 +92,8 @@ describe('第九阶段视觉契约（2026-12-07）', () => {
       resolve(process.cwd(), 'src/app/router.tsx'),
       'utf-8',
     );
-    expect(cursorFxSource).toContain('(hover: hover) and (pointer: fine)');
-    expect(cursorFxSource).toContain('(prefers-reduced-motion: reduce)');
     expect(cursorFxSource).toContain('aria-hidden');
-    expect(cursorFxSource).toContain('requestAnimationFrame');
+    expect(cursorFxSource).toContain('prefers-reduced-motion');
     // 不得隐藏系统指针
     expect(cursorFxSource).not.toContain('cursor: none');
     expect(routerSource).toContain('<CursorFx />');

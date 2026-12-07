@@ -30,6 +30,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Bundle size budget（gzip ≤ 160 kB，超出即失败）
+        run: node scripts/check-bundle-size.mjs
 
   # ===== 跨仓库契约联动（预埋，未启用）=====
   # 私有仓库的 GITHUB_TOKEN 无权 checkout 同账号其他仓库，启用需：
