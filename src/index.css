@@ -308,6 +308,9 @@ body {
    （不用 SVG filter，兼容性更好）；Safari 不支持 SVG 指针 → 声明失效自动回落系统指针
    ============================================================ */
 :root {
+  /* 注意：data URI 内的 SVG 读不到 CSS 变量，以下颜色是 token 值的**快照**
+     （--color-tech-cyan / --color-tech-magenta / --color-text-sub / --color-arena-bg）。
+     改 token 必须同步此处；契约测试会从 token 定义提取值做联动校验。 */
   /* 默认箭头（青）热点 4 3 */
   --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3v21l6-5.5 4 8.5 3.5-1.7-3.9-8.3H21z' fill='%2305070f' fill-opacity='.85' stroke='%2300e5ff' stroke-opacity='.25' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M4 3v21l6-5.5 4 8.5 3.5-1.7-3.9-8.3H21z' fill='%2305070f' fill-opacity='.85' stroke='%2300e5ff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* 可点击（品红）：同形状，颜色编码语义 */
@@ -337,10 +340,12 @@ input[type='radio'],
     pointer;
 }
 
+/* 文本指针：排除禁用态——否则 input:disabled（特异性 0,1,1）会输给本规则（0,4,1），
+   禁用输入框会显示 I 形而非禁用指针（九评 P0-1；行为由 cursor-cascade.test.ts 守护） */
 input:not([type='checkbox']):not([type='radio']):not([type='submit']):not(
     [type='button']
-  ),
-textarea {
+  ):not(:disabled):not([aria-disabled='true']),
+textarea:not(:disabled):not([aria-disabled='true']) {
   cursor:
     var(--cursor-text) 16 16,
     text;

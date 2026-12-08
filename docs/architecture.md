@@ -73,6 +73,11 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
     - 4 个指针变量：`--cursor-arrow`（青）/ `--cursor-pointer`（品红）/ `--cursor-text`（青 I 形）/
       `--cursor-not-allowed`（灰），**颜色编码语义：青 = 默认，品红 = 可点击**
     - 32×32 + 精确热点；发光用「宽描边低透明 + 细描边实色」双层描边（不用 SVG filter）
+    - **颜色是 token 快照**（data URI 内 SVG 读不到 CSS 变量）：改 `--color-tech-cyan` 等 token
+      必须同步指针变量；契约测试从 token 定义提取值做**联动校验**
+    - **层叠陷阱已修**（2026-12-08）：文本规则须排除禁用态，否则 `input:disabled`（0,1,1）输给
+      文本规则（0,4,1），禁用输入框会显示 I 形；行为由 `cursor-cascade.test.ts`（jsdom 注入真实
+      index.css 实算 cursor）守护
     - 保留原生 fallback 关键字（`auto` / `pointer` / `text` / `not-allowed`）；
       Safari 不支持 SVG 指针 → 声明失效自动回落系统指针
     - 静态图片无动效 → 不受 `prefers-reduced-motion` 影响

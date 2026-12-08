@@ -1,6 +1,10 @@
 // 体积预算守卫（scripts/check-bundle-size.mjs，八评 P1-6）：
 // 读 dist/assets/*.js 的 gzip 大小，超过预算则 exit 1——防止下次加依赖悄悄超预算。
 // 用法：npm run build && node scripts/check-bundle-size.mjs（CI 在 build 之后执行）。
+//
+// 口径说明（九评 P1-2）：本脚本用 node:zlib gzipSync 默认级别（6），与 Vite 构建报表的
+// gzip 实现不同——同一产物 Vite 报表值约高 4.7 kB（如 142.76 vs 147.49 kB）。
+// 预算以**本脚本口径**为准（CI 门禁一致）；对外沟通/文档记录时两口径都注明，避免余量误判。
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 

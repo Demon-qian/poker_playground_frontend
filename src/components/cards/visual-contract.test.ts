@@ -117,9 +117,24 @@ describe('第十阶段视觉契约（2026-12-07）', () => {
     expect(cssSource).toContain('var(--cursor-not-allowed)');
   });
 
-  it('颜色只用 token 值，且不得隐藏系统指针', () => {
-    expect(cssSource).toContain('%2300e5ff'); // tech-cyan
-    expect(cssSource).toContain('%23ff2d95'); // tech-magenta
+  it('指针颜色与 token 联动（data URI 是 token 快照，改 token 须同步此处）', () => {
+    // 从 token 定义提取实际色值，再断言 data URI 含其 %23 编码——形成联动而非固化副本
+    const token = (name: string): string => {
+      const matched = cssSource.match(
+        new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`),
+      );
+      expect(matched, `未找到 token ${name}`).toBeTruthy();
+      return matched![1];
+    };
+    const encoded = (hex: string) => `%23${hex.slice(1).toLowerCase()}`;
+
+    expect(cssSource).toContain(encoded(token('--color-tech-cyan')));
+    expect(cssSource).toContain(encoded(token('--color-tech-magenta')));
+    expect(cssSource).toContain(encoded(token('--color-text-sub')));
+    expect(cssSource).toContain(encoded(token('--color-arena-bg')));
+  });
+
+  it('不得隐藏系统指针（无 cursor: none）', () => {
     expect(cssSource).not.toContain('cursor: none');
   });
 });
