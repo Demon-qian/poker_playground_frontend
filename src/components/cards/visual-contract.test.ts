@@ -105,13 +105,16 @@ describe('第九阶段视觉契约（2026-12-07）', () => {
  * 保护对象：4 个指针变量在位、保留原生 fallback 语义、**全站不得出现 `cursor: none`**。
  */
 describe('第十阶段视觉契约（2026-12-07）', () => {
-  it('index.css：4 个指针变量与应用规则在位', () => {
+  it('index.css：4 个指针变量与应用规则在位（只断言语义标识，不锁 Prettier 折行形态）', () => {
     expect(cssSource).toContain('--cursor-arrow');
     expect(cssSource).toContain('--cursor-pointer');
     expect(cssSource).toContain('--cursor-text');
     expect(cssSource).toContain('--cursor-not-allowed');
-    expect(cssSource).toContain('cursor: var(--cursor-arrow)');
-    expect(cssSource).toContain('cursor: var(--cursor-pointer)');
+    // 应用规则：变量被 cursor 声明引用（折行形态由 Prettier 决定，不做精确字符串匹配）
+    expect(cssSource).toContain('var(--cursor-arrow)');
+    expect(cssSource).toContain('var(--cursor-pointer)');
+    expect(cssSource).toContain('var(--cursor-text)');
+    expect(cssSource).toContain('var(--cursor-not-allowed)');
   });
 
   it('颜色只用 token 值，且不得隐藏系统指针', () => {
