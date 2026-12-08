@@ -302,6 +302,60 @@ body {
   }
 }
 
+/* ============================================================
+   第十阶段 · 霓虹指针（2026-12-07）：原生指针换皮，不隐藏系统指针
+   内联 SVG data URI（32×32，热点精确）；发光用「宽描边低透明 + 细描边实色」双层描边
+   （不用 SVG filter，兼容性更好）；Safari 不支持 SVG 指针 → 声明失效自动回落系统指针
+   ============================================================ */
+:root {
+  /* 默认箭头（青）热点 4 3 */
+  --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3v21l6-5.5 4 8.5 3.5-1.7-3.9-8.3H21z' fill='%2305070f' fill-opacity='.85' stroke='%2300e5ff' stroke-opacity='.25' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M4 3v21l6-5.5 4 8.5 3.5-1.7-3.9-8.3H21z' fill='%2305070f' fill-opacity='.85' stroke='%2300e5ff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* 可点击（品红）：同形状，颜色编码语义 */
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3v21l6-5.5 4 8.5 3.5-1.7-3.9-8.3H21z' fill='%2305070f' fill-opacity='.85' stroke='%23ff2d95' stroke-opacity='.28' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M4 3v21l6-5.5 4 8.5 3.5-1.7-3.9-8.3H21z' fill='%2305070f' fill-opacity='.85' stroke='%23ff2d95' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* 文本 I 形（青）热点 16 16 */
+  --cursor-text: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M11 5h10M16 5v22M11 27h10' fill='none' stroke='%2300e5ff' stroke-opacity='.25' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M11 5h10M16 5v22M11 27h10' fill='none' stroke='%2300e5ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* 禁用（中性灰）热点 16 16 */
+  --cursor-not-allowed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%239aa6b8' stroke-opacity='.25' stroke-width='5'/%3E%3Cpath d='M10 10l12 12' stroke='%239aa6b8' stroke-opacity='.25' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%239aa6b8' stroke-width='2'/%3E%3Cpath d='M10 10l12 12' stroke='%239aa6b8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+html {
+  cursor:
+    var(--cursor-arrow) 4 3,
+    auto;
+}
+
+a,
+button,
+summary,
+select,
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+[role='button'] {
+  cursor:
+    var(--cursor-pointer) 4 3,
+    pointer;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='submit']):not(
+    [type='button']
+  ),
+textarea {
+  cursor:
+    var(--cursor-text) 16 16,
+    text;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled='true'] {
+  cursor:
+    var(--cursor-not-allowed) 16 16,
+    not-allowed;
+}
+
 /* 全息数字牌桌（2026-12-02 第七阶段，替代第六轮翡翠绿绒布桌）：
    科技青网格 + 深色玻璃底（中心聚光）+ 霓虹描边外发光，全部由 token / color-mix 推导 */
 .poker-table {

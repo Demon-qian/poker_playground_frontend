@@ -67,6 +67,15 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
      `matchMedia` 缺失（jsdom / 老环境）不启用
    - 只动 transform / opacity；`pointer-events: none` + `aria-hidden`（不拦截事件、不进无障碍树）
    - 牌桌 `.poker-table` 不加聚光（已有自带发光，避免影响牌面可读性）
+10. **霓虹指针（第十阶段，2026-12-07）**：原生指针**换皮**（`cursor: url()` 内联 SVG data URI，
+    零依赖零 JS），**不隐藏系统指针**、不做光标环 / 磁吸 / 拖尾（第九阶段决策仍有效，仅反转「换皮」一项，
+    见 `plans/第十阶段-霓虹指针.md` §1）。
+    - 4 个指针变量：`--cursor-arrow`（青）/ `--cursor-pointer`（品红）/ `--cursor-text`（青 I 形）/
+      `--cursor-not-allowed`（灰），**颜色编码语义：青 = 默认，品红 = 可点击**
+    - 32×32 + 精确热点；发光用「宽描边低透明 + 细描边实色」双层描边（不用 SVG filter）
+    - 保留原生 fallback 关键字（`auto` / `pointer` / `text` / `not-allowed`）；
+      Safari 不支持 SVG 指针 → 声明失效自动回落系统指针
+    - 静态图片无动效 → 不受 `prefers-reduced-motion` 影响
 
 ## 基础设施现状（已装 / 待装）
 
