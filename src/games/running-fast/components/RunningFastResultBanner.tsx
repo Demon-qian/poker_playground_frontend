@@ -6,7 +6,7 @@ const RESULT_LABEL: Record<
 > = {
   win: {
     text: '你赢了 🎉 最先出完手牌',
-    tone: 'border-emerald-400 bg-emerald-800/80 text-emerald-100',
+    tone: 'border-status-success/50 bg-status-success/10 text-status-success',
   },
   lose: {
     text: '你输了，电脑先出完了手牌',

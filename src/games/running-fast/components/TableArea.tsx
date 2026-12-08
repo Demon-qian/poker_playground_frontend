@@ -18,7 +18,7 @@ export function TableArea({
 }) {
   return (
     <section
-      className="poker-table flex flex-col items-center gap-2 p-5"
+      className="poker-table table-emblem table-phoenix flex flex-col items-center gap-2 p-5"
       data-testid="table-area"
     >
       {table ? (

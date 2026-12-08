@@ -70,7 +70,7 @@ function RunningFastGamePanel({ nickname }: { nickname: string }) {
       )}
 
       {phase === 'idle' && (
-        <section className="poker-table flex flex-col items-center justify-center gap-4 px-6 py-16">
+        <section className="poker-table table-emblem table-phoenix flex flex-col items-center justify-center gap-4 px-6 py-16">
           <p className="text-sm text-white/80">
             3＜4＜…＜A＜2，最先出完手牌者获胜
           </p>
@@ -207,11 +207,11 @@ export function RunningFastPage() {
   const { status, isGuest, player } = useAuth();
 
   if (status === 'booting') {
-    return <p className="px-6 py-10 text-emerald-300">正在准备游客身份…</p>;
+    return <p className="px-6 py-10 text-tech-cyan">正在准备游客身份…</p>;
   }
   if (status === 'needs-login' || status === 'error') {
     return (
-      <p className="px-6 py-10 text-emerald-300">
+      <p className="px-6 py-10 text-tech-cyan">
         会话不可用，请先
         <Link to="/login" className="underline">
           登录

@@ -47,6 +47,29 @@ export interface FaceDownCardProps {
 
 export type PlayingCardProps = FaceUpCardProps | FaceDownCardProps;
 
+/** 牌背中央霓虹徽记（第十一阶段）：抽象龙环线稿，currentColor + token 类，不写死 rgba */
+function NeonCrest() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5 text-tech-cyan"
+    >
+      <path d="M16 3c-7 0-12 5-12 12s5 12 12 12 12-5 12-12c0-4-2-7-5-9" />
+      <path
+        d="M23 6l3-2-1 4 3 1-4 1-1 3-1-3-4 1 2-3-2-3 4 2z"
+        className="text-tech-magenta"
+      />
+      <path d="M16 10c-4 0-7 3-7 7s3 7 7 7 7-3 7-7c0-2-1-4-3-5" />
+    </svg>
+  );
+}
+
 /** 牌背：深色面板底 + 科技青电路斜纹（2026-12-02 第七阶段霓虹化），尺寸与正面一致；
  *  辉光 / 电路纹收口在 index.css 工具类（card-holo-glow / card-circuit），颜色由 token 推导 */
 function CardBack({ className }: { className?: string }) {
@@ -56,7 +79,9 @@ function CardBack({ className }: { className?: string }) {
       aria-label="暗牌"
       className={`card-holo-glow flex h-14 w-10 items-center justify-center rounded-md border border-tech-cyan/40 bg-panel-2 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
-      <div className="card-circuit h-9 w-6 rounded-sm border border-tech-cyan/50 sm:h-12 sm:w-8" />
+      <div className="card-circuit relative flex h-9 w-6 items-center justify-center rounded-sm border border-tech-cyan/50 sm:h-12 sm:w-8">
+        <NeonCrest />
+      </div>
     </div>
   );
 }
@@ -75,26 +100,33 @@ export function PlayingCard(props: PlayingCardProps) {
     <div
       role="img"
       aria-label={`${display.name}${rank}`}
-      className={`card-holo-glow relative flex h-14 w-10 flex-col rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
+      className={`card-holo-glow card-neon-frame relative flex h-14 w-10 flex-col justify-between rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
-      {/* 辉光只保留在居中大花色（card-holo-text）：角标点数 10–12px 小字加辉光会糊化笔画 */}
+      {/* 电路暗纹（第十一阶段）：低透明、不拦截事件、不遮点数与花色 */}
       <span
         aria-hidden="true"
-        className={`text-[10px] leading-none font-bold sm:text-xs ${color}`}
+        className="card-circuit card-face-circuit pointer-events-none absolute inset-1 rounded-sm"
+      />
+      {/* 角标：点数 + 花色上下叠放；右下整体旋转 180°（参考 Cyber Joker 牌面） */}
+      <span
+        aria-hidden="true"
+        className={`relative flex self-start flex-col items-center leading-none ${color}`}
       >
-        {rank}
+        <span className="text-[10px] font-bold sm:text-xs">{rank}</span>
+        <span className="text-[9px] sm:text-[11px]">{display.symbol}</span>
       </span>
       <span
         aria-hidden="true"
-        className={`card-holo-text self-center text-base leading-none sm:text-xl ${color}`}
+        className={`card-holo-text relative self-center text-base leading-none sm:text-xl ${color}`}
       >
         {display.symbol}
       </span>
       <span
         aria-hidden="true"
-        className={`rotate-180 self-end text-[10px] leading-none font-bold sm:text-xs ${color}`}
+        className={`relative flex rotate-180 self-end flex-col items-center leading-none ${color}`}
       >
-        {rank}
+        <span className="text-[10px] font-bold sm:text-xs">{rank}</span>
+        <span className="text-[9px] sm:text-[11px]">{display.symbol}</span>
       </span>
     </div>
   );

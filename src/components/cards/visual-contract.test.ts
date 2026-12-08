@@ -138,3 +138,30 @@ describe('第十阶段视觉契约（2026-12-07）', () => {
     expect(cssSource).not.toContain('cursor: none');
   });
 });
+
+/**
+ * 第十一阶段视觉契约（2026-12-08）：霓虹牌面与牌桌线稿。
+ * 保护对象：白底可读性决策不回退、牌面质感层类名在位、牌桌水印为单色 mask（颜色仍由 token 提供）。
+ */
+describe('第十一阶段视觉契约（2026-12-08）', () => {
+  it('index.css：牌面质感层与两套牌桌水印类在位', () => {
+    expect(cssSource).toContain('.card-neon-frame');
+    expect(cssSource).toContain('.card-face-circuit');
+    expect(cssSource).toContain('.table-emblem');
+    expect(cssSource).toContain('.table-dragon');
+    expect(cssSource).toContain('.table-phoenix');
+    expect(cssSource).toContain('--table-emblem-mask');
+    // mask 线稿为单色描边（%23000），颜色由 token 渐变提供，不是快照副本
+    expect(cssSource).toContain("stroke='%23000'");
+  });
+
+  it('PlayingCard：白底与可读性约束不回退，新质感类在位', () => {
+    expect(playingCardSource).toContain('bg-gradient-to-b');
+    expect(playingCardSource).toContain('text-red-700');
+    expect(playingCardSource).toContain('card-holo-text');
+    expect(playingCardSource).toContain('card-neon-frame');
+    expect(playingCardSource).toContain('card-face-circuit');
+    expect(playingCardSource).toContain('NeonCrest');
+    expect(playingCardSource).not.toContain('emerald');
+  });
+});

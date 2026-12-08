@@ -81,6 +81,15 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
     - 保留原生 fallback 关键字（`auto` / `pointer` / `text` / `not-allowed`）；
       Safari 不支持 SVG 指针 → 声明失效自动回落系统指针
     - 静态图片无动效 → 不受 `prefers-reduced-motion` 影响
+11. **霓虹牌面与牌桌线稿（第十一阶段，2026-12-08）**：参考 Cyber Joker 牌面 / 霓虹龙 / 霓虹凤凰，
+    **增量优化、不反转白底可读性决策**：
+    - 牌面：白底 + `card-neon-frame` 双层发光边框 + `card-face-circuit` 低透明电路暗纹 +
+      角标「点数/花色」叠放（右下 180° 旋转）；`text-red-700` 对比度口径不变
+    - 牌背：`NeonCrest` 抽象龙环徽记（`currentColor` + token 类，不写死 rgba）
+    - 牌桌：`.table-dragon` / `.table-phoenix` 用 `::after` + **单色 SVG mask 线稿**（mask 内只有
+      黑色描边，颜色由 token 渐变提供，避免指针阶段的「快照副本」问题）；`opacity: 0.08` 克制档，
+      `pointer-events: none`，`.table-emblem > *` 提 z-index 保证永远在牌面之下
+    - 顺带清理 5 处遗留 `emerald` 硬编码为语义 token
 
 ## 基础设施现状（已装 / 待装）
 
