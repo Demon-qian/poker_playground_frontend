@@ -453,8 +453,9 @@ textarea:disabled,
    牌桌：单色 SVG mask 线稿（mask 内不含颜色，颜色由 token 渐变提供）
    ============================================================ */
 
-/* 双层霓虹边框（在 card-holo-glow 之后声明，覆盖其 box-shadow；边框类由组件显式引用） */
-.card-neon-frame {
+/* 双层霓虹边框：与 card-holo-glow **同时命中**时用 0,2,0 特异性取胜，
+   不依赖两个类在文件里的声明顺序（改段落顺序也不会静默失效） */
+.card-holo-glow.card-neon-frame {
   border-color: color-mix(in srgb, var(--color-tech-cyan) 55%, transparent);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--color-tech-cyan) 35%, transparent),
@@ -487,7 +488,14 @@ textarea:disabled,
   --table-emblem-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M120 108C96 76 60 60 20 66c18 8 30 18 38 30-22-4-44 2-58 14 24 0 42 6 54 18-18 2-34 10-44 22 26-4 46 0 60 10'/%3E%3Cpath d='M120 108c24-32 60-48 100-42-18 8-30 18-38 30 22-4 44 2 58 14-24 0-42 6-54 18 18 2 34 10 44 22-26-4-46 0-60 10'/%3E%3Cpath d='M120 96c-14-18-20-42-16-64 10 14 18 22 28 26'/%3E%3Cpath d='M120 120c-10 30-8 60 0 96 8-36 10-66 0-96z'/%3E%3Cpath d='M120 150c-16 30-30 50-52 66 8-28 22-50 40-70M120 150c16 30 30 50 52 66-8-28-22-50-40-70'/%3E%3C/svg%3E");
 }
 
-/* 水印：极低透明（克制档 8%）、不拦截事件、永远在牌面之下 */
+/* 水印：极低透明（克制档 8%）、不拦截事件、永不遮牌。
+   机制：牌桌自身 isolation: isolate 创建层叠上下文，::after 用 z-index:-1
+   （负 z 子元素绘制于背景之上、普通流式内容之下）——**不需要**改写任何子元素的
+   position，绝对定位的座位徽章/飘分/倒计时角标不受影响。 */
+.table-emblem {
+  isolation: isolate;
+}
+
 .table-emblem::after {
   content: '';
   position: absolute;
@@ -497,12 +505,7 @@ textarea:disabled,
   background: var(--table-emblem-gradient);
   mask: var(--table-emblem-mask) center / min(70%, 360px) no-repeat;
   -webkit-mask: var(--table-emblem-mask) center / min(70%, 360px) no-repeat;
-  z-index: 0;
-}
-
-.table-emblem > * {
-  position: relative;
-  z-index: 1;
+  z-index: -1;
 }
 
 /* 当前行动座位脉冲（玩家回合 / 最近出牌座位高亮） */

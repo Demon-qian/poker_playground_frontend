@@ -89,7 +89,10 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
     - 牌背：`NeonCrest` 抽象龙环徽记（`currentColor` + token 类，不写死 rgba）
     - 牌桌：`.table-dragon` / `.table-phoenix` 用 `::after` + **单色 SVG mask 线稿**（mask 内只有
       黑色描边，颜色由 token 渐变提供，避免指针阶段的「快照副本」问题）；`opacity: 0.08` 克制档，
-      `pointer-events: none`，`.table-emblem > *` 提 z-index 保证永远在牌面之下
+      `pointer-events: none`；**`isolation: isolate` + `::after z-index:-1`** 创建隔离层叠上下文，
+      负 z 伪元素绘制于背景之上、普通内容之下，不改写子元素的 `position`（十评 P0-1 收口）
+    - `.card-neon-frame` 与 `card-holo-glow` 同时命中时用 `.card-holo-glow.card-neon-frame`
+      （特异性 0,2,0）取胜，不依赖声明顺序（十评 P2-7）
     - 顺带清理 5 处遗留 `emerald` 硬编码为语义 token
 
 ## 基础设施现状（已装 / 待装）

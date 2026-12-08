@@ -153,6 +153,12 @@ describe('第十一阶段视觉契约（2026-12-08）', () => {
     expect(cssSource).toContain('--table-emblem-mask');
     // mask 线稿为单色描边（%23000），颜色由 token 渐变提供，不是快照副本
     expect(cssSource).toContain("stroke='%23000'");
+    // 十评 P0-1/P2-7：水印用隔离上下文 + 负 z，不改写子元素定位；
+    // 牌面边框用双类特异性取胜，不依赖声明顺序
+    expect(cssSource).toContain('isolation: isolate');
+    expect(cssSource).toContain('z-index: -1');
+    expect(cssSource).not.toContain('.table-emblem > *');
+    expect(cssSource).toContain('.card-holo-glow.card-neon-frame');
   });
 
   it('PlayingCard：白底与可读性约束不回退，新质感类在位', () => {
@@ -162,6 +168,8 @@ describe('第十一阶段视觉契约（2026-12-08）', () => {
     expect(playingCardSource).toContain('card-neon-frame');
     expect(playingCardSource).toContain('card-face-circuit');
     expect(playingCardSource).toContain('NeonCrest');
+    // 十评 P0-2：品红路径靠 currentColor 继承链，类名在位才有品红
+    expect(playingCardSource).toContain('text-tech-magenta');
     expect(playingCardSource).not.toContain('emerald');
     // 角标两角均正立：实体牌的右下 180° 旋转印刷惯例在屏幕上会被误读为渲染故障，
     // 且曾导致小尺寸下被牌边裁切（2026-12-08 用户反馈收口）

@@ -38,4 +38,7 @@ if (failed) {
   );
   process.exit(1);
 }
+console.info(
+  `口径提示：Vite 报表口径约比本脚本高 4.7 kB；预算 ${BUDGET_KB} kB 以本脚本口径为准`,
+);
 console.info('体积预算检查通过');
