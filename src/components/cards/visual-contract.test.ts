@@ -163,5 +163,9 @@ describe('第十一阶段视觉契约（2026-12-08）', () => {
     expect(playingCardSource).toContain('card-face-circuit');
     expect(playingCardSource).toContain('NeonCrest');
     expect(playingCardSource).not.toContain('emerald');
+    // 角标两角均正立：实体牌的右下 180° 旋转印刷惯例在屏幕上会被误读为渲染故障，
+    // 且曾导致小尺寸下被牌边裁切（2026-12-08 用户反馈收口）
+    expect(playingCardSource).not.toContain('rotate-180');
+    expect(playingCardSource).toContain('absolute right-1 bottom-1');
   });
 });

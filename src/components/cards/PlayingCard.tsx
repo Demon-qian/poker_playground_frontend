@@ -100,30 +100,31 @@ export function PlayingCard(props: PlayingCardProps) {
     <div
       role="img"
       aria-label={`${display.name}${rank}`}
-      className={`card-holo-glow card-neon-frame relative flex h-14 w-10 flex-col justify-between rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
+      className={`card-holo-glow card-neon-frame relative flex h-14 w-10 items-center justify-center rounded-md border border-tech-cyan/25 bg-gradient-to-b from-white to-slate-100 p-1 select-none sm:h-18 sm:w-13 ${className ?? ''}`}
     >
       {/* 电路暗纹（第十一阶段）：低透明、不拦截事件、不遮点数与花色 */}
       <span
         aria-hidden="true"
         className="card-circuit card-face-circuit pointer-events-none absolute inset-1 rounded-sm"
       />
-      {/* 角标：点数 + 花色上下叠放；右下整体旋转 180°（参考 Cyber Joker 牌面） */}
+      {/* 角标：点数 + 花色上下叠放，两角均正立（屏幕可读性优先，不采用实体牌的
+          右下 180° 旋转印刷惯例）；绝对定位避免小尺寸下挤出版面被裁切 */}
       <span
         aria-hidden="true"
-        className={`relative flex self-start flex-col items-center leading-none ${color}`}
+        className={`absolute top-1 left-1 flex flex-col items-center leading-none ${color}`}
       >
         <span className="text-[10px] font-bold sm:text-xs">{rank}</span>
         <span className="text-[9px] sm:text-[11px]">{display.symbol}</span>
       </span>
       <span
         aria-hidden="true"
-        className={`card-holo-text relative self-center text-base leading-none sm:text-xl ${color}`}
+        className={`card-holo-text relative text-base leading-none sm:text-xl ${color}`}
       >
         {display.symbol}
       </span>
       <span
         aria-hidden="true"
-        className={`relative flex rotate-180 self-end flex-col items-center leading-none ${color}`}
+        className={`absolute right-1 bottom-1 flex flex-col items-center leading-none ${color}`}
       >
         <span className="text-[10px] font-bold sm:text-xs">{rank}</span>
         <span className="text-[9px] sm:text-[11px]">{display.symbol}</span>

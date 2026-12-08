@@ -84,7 +84,8 @@ frontend (Vite + React 19 + Tailwind CSS v4)   ← 本仓库
 11. **霓虹牌面与牌桌线稿（第十一阶段，2026-12-08）**：参考 Cyber Joker 牌面 / 霓虹龙 / 霓虹凤凰，
     **增量优化、不反转白底可读性决策**：
     - 牌面：白底 + `card-neon-frame` 双层发光边框 + `card-face-circuit` 低透明电路暗纹 +
-      角标「点数/花色」叠放（右下 180° 旋转）；`text-red-700` 对比度口径不变
+      角标「点数/花色」叠放（**两角均正立、绝对定位**：初版右下 180° 旋转印刷惯例在屏幕上
+      被误读为渲染故障且小尺寸下被牌边裁切，2026-12-08 收口）；`text-red-700` 对比度口径不变
     - 牌背：`NeonCrest` 抽象龙环徽记（`currentColor` + token 类，不写死 rgba）
     - 牌桌：`.table-dragon` / `.table-phoenix` 用 `::after` + **单色 SVG mask 线稿**（mask 内只有
       黑色描边，颜色由 token 渐变提供，避免指针阶段的「快照副本」问题）；`opacity: 0.08` 克制档，
